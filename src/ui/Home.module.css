@@ -194,6 +194,7 @@
   }
 
   .poster {
+    flex: 1 0 auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 150px;
     align-items: end;

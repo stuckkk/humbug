@@ -16,9 +16,9 @@ import styles from './Durak.module.css'
 /** Attack cards with what beat them, the stock and the trump. */
 function Battlefield({ view, pairs, targets, onTarget, outcome }: { view: DurakView; pairs: Pair[]; targets: readonly string[]; onTarget(id: string): void; outcome: string | null }) {
   const { t } = useTranslation()
-  const { width, height, narrow } = use(SizeContext)
+  const { width, height, narrow, low } = use(SizeContext)
   // The stock stands left of the cards; on phones above them.
-  const side = narrow ? 0 : 170
+  const side = narrow ? 0 : low ? 200 : 170
   const stockW = narrow ? 44 : Math.min(78, height / 4)
   const top = narrow ? stockW * 1.5 + 14 : 0
   const fits = (perRow: number) => {

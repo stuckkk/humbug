@@ -250,7 +250,8 @@
 .prompt {
   text-align: center;
   color: var(--on-block-2);
-  max-width: 62ch;
+  flex: none;
+  max-width: 44ch;
 }
 
 .mine .prompt {
@@ -282,6 +283,11 @@
     max-width: none;
   }
 
+  .prompt {
+    flex: 0 1 auto;
+    max-width: 62ch;
+  }
+
   .actions {
     flex-basis: 100%;
     justify-content: center;
@@ -289,12 +295,19 @@
   }
 }
 
-@media (max-height: 520px) {
-  .dock {
-    min-height: 50px;
+@media (max-height: 520px) and (min-width: 761px) {
+  .seats:not(.row) + .centre {
+    margin-top: 0;
   }
 
-  .backs {
-    display: none;
+  .dock {
+    flex-wrap: nowrap;
+    min-height: 48px;
+    padding: 2px 16px;
+  }
+
+  .actions {
+    flex-basis: auto;
+    flex-wrap: wrap;
   }
 }

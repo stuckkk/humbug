@@ -46,4 +46,4 @@ export function direction(seat: number, me: number, seats: number): { x: number;
 }
 
 /** Room for the cards in the middle of the table. */
-export const SizeContext = createContext({ width: 0, height: 0, narrow: false })
+export const SizeContext = createContext({ width: 0, height: 0, narrow: false, low: false })

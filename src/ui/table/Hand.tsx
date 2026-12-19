@@ -1,6 +1,6 @@
 import type { Card } from '../../core/cards'
 import { CardFace } from '../cards/CardFace'
-import { cx, useElementSize } from '../util'
+import { cx, useElementSize, useMediaQuery } from '../util'
 import styles from './Hand.module.css'
 
 interface HandProps {
@@ -16,8 +16,9 @@ interface HandProps {
 /** The viewer's cards in a slight fan; a very full hand takes two rows. */
 export function Hand({ cards, label, usable, raised, isTrump, onCard }: HandProps) {
   const [ref, { width }] = useElementSize<HTMLDivElement>()
-  const roomy = width > 700
-  const w = width === 0 ? 0 : roomy ? 98 : Math.min(74, Math.max(58, width / 5.6))
+  const low = useMediaQuery('(max-height: 520px)')
+  const roomy = width > 700 && !low
+  const w = width === 0 ? 0 : low ? 60 : roomy ? 98 : Math.min(74, Math.max(58, width / 5.6))
   const usableWidth = width - 20
   const stepFor = (n: number) => (n > 1 ? Math.min(w * (roomy ? 0.72 : 0.8), (usableWidth - w) / (n - 1)) : 0)
   const rows = cards.length > 1 && stepFor(cards.length) < w * 0.27 ? 2 : 1

@@ -124,3 +124,11 @@
   color: var(--ink);
   font-weight: 600;
 }
+
+/* Sideways phones: beside the player on the left, not under them. */
+@media (max-height: 520px) and (min-width: 761px) {
+  .stock {
+    left: 110px;
+    bottom: 4px;
+  }
+}

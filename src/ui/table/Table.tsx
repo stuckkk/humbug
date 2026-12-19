@@ -86,6 +86,8 @@ interface TableProps {
 export function Table({ ctx, me, handCounts, seat, children, strip, prompt, actions, hand }: TableProps) {
   const { t } = useTranslation()
   const narrow = useMediaQuery('(max-width: 760px)')
+  // A phone held sideways: the middle is needed for the cards.
+  const low = useMediaQuery('(max-height: 520px)') && !narrow
   const [ref, size] = useElementSize<HTMLDivElement>()
   const n = handCounts.length
   const own = seat(me)
@@ -99,10 +101,11 @@ export function Table({ ctx, me, handCounts, seat, children, strip, prompt, acti
             const info = ctx.room.seats[s]
             const state = seat(s)
             const place = places(n - 1)[k]
+            const left = low && place.left === 50 ? 32 : place.left
             const count = handCounts[s]
             return (
-              <li key={s} className={cx(styles.seat, state.active && styles.active, state.away && styles.away)} style={narrow ? undefined : { left: `${place.left}%`, top: `${place.top}%`, translate: `${-place.left}% ${place.top ? '-50%' : '0'}` }}>
-                {!narrow && count > 0 && (
+              <li key={s} className={cx(styles.seat, state.active && styles.active, state.away && styles.away)} style={narrow ? undefined : { left: `${left}%`, top: `${place.top}%`, translate: `${-left}% ${place.top ? '-50%' : '0'}` }}>
+                {!narrow && !low && count > 0 && (
                   <span className={styles.backs} aria-hidden>
                     {Array.from({ length: Math.min(count, 12) }, (_, i) => (
                       <span key={i} style={{ rotate: `${(i - (Math.min(count, 12) - 1) / 2) * 4}deg` }}>
@@ -135,7 +138,7 @@ export function Table({ ctx, me, handCounts, seat, children, strip, prompt, acti
         </ul>
         <div ref={ref} className={styles.centre}>
           <Sun />
-          <SizeContext value={{ ...size, narrow }}>{size.width > 0 && children}</SizeContext>
+          <SizeContext value={{ ...size, narrow, low }}>{size.width > 0 && children}</SizeContext>
         </div>
       </div>
       {strip}
