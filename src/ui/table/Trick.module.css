@@ -1,0 +1,56 @@
+.card,
+.mark {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Pressed onto the table: comes in from the player's side and settles. */
+.card {
+  animation: press 0.24s cubic-bezier(0.2, 0.7, 0.3, 1);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25));
+}
+
+.still {
+  animation: none;
+}
+
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.16);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.winner::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 9% / 6%;
+  background: var(--spot);
+  animation: say 0.2s ease-out;
+}
+
+.winner svg {
+  position: relative;
+}
+
+@keyframes say {
+  from {
+    opacity: 0;
+  }
+}
+
+.mark {
+  opacity: 0.5;
+}
+
+.imprint {
+  position: absolute;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+}

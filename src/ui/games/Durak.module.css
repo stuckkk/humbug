@@ -1,0 +1,126 @@
+.stock {
+  --h: calc(var(--w) * 1.5);
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  width: calc(var(--h) + 8px);
+  height: var(--h);
+}
+
+.above {
+  bottom: auto;
+  top: 10px;
+  left: 4px;
+}
+
+.trumpCard,
+.pile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  height: var(--h);
+}
+
+/* The trump lies crosswise under the stock. */
+.trumpCard {
+  left: calc((var(--h) - var(--w)) / 2 + 8px);
+  rotate: 90deg;
+}
+
+.pile b {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  min-width: 2em;
+  padding: 0.05em 0.35em;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.trumpOnly {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.field {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.field ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.field li {
+  position: relative;
+}
+
+.attack {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  animation: press 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25));
+}
+
+.target {
+  position: relative;
+  cursor: pointer;
+}
+
+.target::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 9% / 6%;
+  background: var(--spot);
+}
+
+.target svg {
+  position: relative;
+}
+
+.defense {
+  position: absolute;
+  rotate: 7deg;
+  pointer-events: none;
+  animation: press 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25));
+}
+
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+.outcome {
+  position: absolute;
+  bottom: 4px;
+  padding: 0.15em 0.9em 0.25em;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+}

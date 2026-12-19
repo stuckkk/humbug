@@ -121,8 +121,10 @@ describe('game server', () => {
     expect(c.room!.seats[c.view!.seat].id).toBe(c.seatId)
     await c.playUntil(() => c.view?.phase === 'gameOver', 'the end')
     expect(c.view!.history).toHaveLength(options.rounds)
-    // Where several may act at once, an answer to a slightly older view can come too late.
-    expect(c.errors.filter(e => e !== 'NOT_NOW' && e !== 'CANNOT_ADD')).toEqual([])
+    // Where several may act at once, an answer to a slightly older view can come too late. In Durak
+    // it can even name a card whose play was still on its way.
+    const races = game === 'durak' ? ['NOT_NOW', 'CANNOT_ADD', 'NO_SUCH_CARD'] : ['NOT_NOW']
+    expect(c.errors.filter(e => !races.includes(e))).toEqual([])
     c.send({ type: 'newGame' })
     await c.until(() => c.view === null, 'lobby')
     expect(c.room!.started).toBe(false)
@@ -132,7 +134,7 @@ describe('game server', () => {
     const ada = await lobby('doppelkopf', 2, { rounds: 2 })
     const ben = await join(ada.roomId, 'Ben')
     ada.send({ type: 'start' })
-    await ben.until(() => !!ben.view, 'game')
+    await Promise.all([ada, ben].map(c => c.until(() => !!c.view, 'game')))
     expect(ben.view!.seat).not.toBe(ada.view!.seat)
     const over = (c: Client) => () => c.view?.phase === 'gameOver'
     await Promise.all([ada.playUntil(over(ada), 'the end for Ada'), ben.playUntil(over(ben), 'the end for Ben')])

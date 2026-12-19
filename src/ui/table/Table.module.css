@@ -1,0 +1,300 @@
+.table {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.grain {
+  position: absolute;
+  inset: 0 -16px;
+  width: calc(100% + 32px);
+  height: 100%;
+  pointer-events: none;
+}
+
+.grain path {
+  fill: none;
+  stroke: var(--lift);
+  opacity: 0.38;
+}
+
+/* The same sun as on the card backs, carved into the middle of the table. */
+.sun {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46%, 400px);
+  translate: -50% -50%;
+  stroke: var(--lift);
+  stroke-linecap: round;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.seats {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.seat {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: 190px;
+  pointer-events: auto;
+}
+
+.backs {
+  position: relative;
+  width: 120px;
+  height: 46px;
+  margin-bottom: -10px;
+}
+
+.backs span {
+  position: absolute;
+  left: 43px;
+  top: 2px;
+  width: 34px;
+  height: 51px;
+  transform-origin: 50% 190%;
+}
+
+.plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 14px 6px;
+  border-radius: 6px;
+  background: var(--deep);
+  line-height: 1.25;
+  max-width: 100%;
+}
+
+.plate strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.plate small {
+  min-height: 1.25em;
+  color: var(--on-block-2);
+  font-size: 0.84rem;
+}
+
+.active .plate {
+  background: var(--spot);
+  color: var(--ink);
+}
+
+.active .plate small {
+  color: inherit;
+}
+
+.away {
+  opacity: 0.55;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+/* Stamps: what is publicly known about a player. */
+.badge {
+  padding: 0.05em 0.5em 0.1em;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.loud {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+.say {
+  padding: 0.1em 0.7em 0.2em;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  animation: say 0.18s ease-out;
+}
+
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.replace {
+  background: var(--deep);
+}
+
+/* Phones: all opponents in one row above the cards. */
+.row {
+  position: relative;
+  inset: auto;
+  display: flex;
+  gap: 5px;
+  margin: 0 -8px;
+}
+
+.row .seat {
+  position: static;
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  max-width: none;
+}
+
+.row .plate {
+  width: 100%;
+  padding: 4px 6px 5px;
+}
+
+.row .plate strong {
+  font-size: 0.92rem;
+}
+
+.row .plate small {
+  font-size: 0.74rem;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row .badge {
+  font-size: 0.74rem;
+}
+
+.row .say {
+  font-size: 0.86rem;
+}
+
+.row .replace {
+  white-space: normal;
+  font-size: 0.78rem;
+  line-height: 1.15;
+}
+
+.centre {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Clear of the nameplates at the top edge. */
+.seats:not(.row) + .centre {
+  margin-top: min(96px, 14vh);
+}
+
+/* The one place for prompts and buttons. */
+.dock {
+  position: relative;
+  z-index: 30;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 18px;
+  min-height: 58px;
+  padding: 6px 240px;
+}
+
+.own {
+  position: absolute;
+  left: 20px;
+  max-width: 210px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.own small {
+  color: var(--on-block-2);
+}
+
+.prompt {
+  text-align: center;
+  color: var(--on-block-2);
+  max-width: 62ch;
+}
+
+.mine .prompt {
+  color: var(--on-block);
+  font-weight: 600;
+}
+
+.mine .prompt small {
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 1100px) {
+  .dock {
+    flex-wrap: wrap;
+    min-height: 92px;
+    align-content: center;
+    padding: 6px 10px;
+  }
+
+  .own {
+    position: static;
+    max-width: none;
+  }
+
+  .actions {
+    flex-basis: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+}
+
+@media (max-height: 520px) {
+  .dock {
+    min-height: 50px;
+  }
+
+  .backs {
+    display: none;
+  }
+}

@@ -1,0 +1,213 @@
+:root {
+  --paper: #eef1ec;
+  --paper-2: #dfe5df;
+  --ink: #16202a;
+  --ink-2: #4a5763;
+  --red: #d43a2a;
+  --steel: #7d9bb5;
+
+  /* Set per game by [data-game]; this is the neutral workshop. */
+  --block: #2c3e4c;
+  --deep: #1a2833;
+  --lift: #3d5364;
+  --spot: #f2b632;
+
+  --on-block: #f3f6f1;
+  --on-block-2: rgba(243, 246, 241, 0.72);
+  --edge: rgba(243, 246, 241, 0.2);
+
+  --font-display: 'Grenze Gotisch Variable', 'UnifrakturCook', Georgia, serif;
+  --font-ui: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--on-block);
+  background: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-game='doppelkopf'] {
+  --block: #1d5a45;
+  --deep: #0f3b2c;
+  --lift: #2b7159;
+  --spot: #f2b632;
+}
+
+[data-game='skat'] {
+  --block: #1f4675;
+  --deep: #122e50;
+  --lift: #2f5d93;
+  --spot: #ff9468;
+}
+
+[data-game='durak'] {
+  --block: #7a2350;
+  --deep: #521434;
+  --lift: #973767;
+  --spot: #8adac4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--spot);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Buttons: printed labels. Paper for the main action, outline for the rest. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  min-height: 42px;
+  padding: 0.45em 1em;
+  border: 1.5px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: currentColor;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+}
+
+.btn-main {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+.btn-main:hover:not(:disabled) {
+  background: #fff;
+  border-color: #fff;
+}
+
+/* On paper the main action is printed in the game's colour. */
+.sheet {
+  background: var(--paper);
+  color: var(--ink);
+  --edge: rgba(22, 32, 42, 0.25);
+}
+
+.sheet .btn-main {
+  background: var(--block);
+  border-color: var(--block);
+  color: var(--on-block);
+}
+
+.sheet .btn-main:hover:not(:disabled) {
+  background: var(--deep);
+  border-color: var(--deep);
+}
+
+.btn-small {
+  min-height: 34px;
+  padding: 0.25em 0.7em;
+  font-size: 0.9rem;
+}
+
+.btn-bare {
+  border-color: transparent;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Motion: the client setting wins; 'system' follows the operating system. */
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation-duration: 0.001s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.001s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-motion='system'] *,
+  :root[data-motion='system'] *::before,
+  :root[data-motion='system'] *::after {
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001s !important;
+  }
+}
+
+.card-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.card-index {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 28px;
+}

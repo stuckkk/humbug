@@ -1,0 +1,553 @@
+{
+  "app": {
+    "title": "Stich",
+    "connecting": "Verbindung wird aufgebaut",
+    "reconnecting": "Verbindung verloren. Neuer Versuch läuft.",
+    "close": "Schließen",
+    "language": "Sprache"
+  },
+  "games": {
+    "doppelkopf": "Doppelkopf",
+    "skat": "Skat",
+    "durak": "Durak"
+  },
+  "home": {
+    "yourName": "Dein Name",
+    "namePlaceholder": "Name am Tisch",
+    "code": "Tischcode",
+    "join": "Beitreten",
+    "playBots": "Gegen Bots spielen",
+    "setup": "Tisch einrichten",
+    "about": {
+      "doppelkopf": "Zu viert, zwei gegen zwei. Wer mit wem spielt, zeigt sich erst im Spiel.",
+      "skat": "Zu dritt oder zu viert. Wer am höchsten reizt, spielt allein gegen die anderen.",
+      "durak": "Zwei bis sechs Spieler. Angreifen, schlagen, aufnehmen. Wer zuletzt Karten hält, verliert."
+    },
+    "inviteTitle": "Einladung an einen Tisch",
+    "nameFirst": "Trag zuerst deinen Namen ein."
+  },
+  "setup": {
+    "title": "{{game}} einrichten",
+    "seats": "Plätze am Tisch",
+    "botLevel": "Stärke der Bots",
+    "openTable": "Tisch für Freunde öffnen",
+    "preset": "Regelpaket",
+    "custom": "Eigene Regeln"
+  },
+  "levels": {
+    "relaxed": "Gemütlich",
+    "sharp": "Stark"
+  },
+  "presets": {
+    "house": "Hausregeln",
+    "ddv": "Turnier (DDV)",
+    "isko": "Offiziell (ISkO)",
+    "pub": "Kneipenskat",
+    "throwIn": "Einwerfen (Podkidnoy)",
+    "passing": "Schieben (Perevodnoy)"
+  },
+  "lobby": {
+    "code": "Tischcode",
+    "copyLink": "Einladungslink kopieren",
+    "copied": "Link kopiert",
+    "players": "Am Tisch",
+    "host": "Gastgeber",
+    "you": "du",
+    "bot": "Bot",
+    "addBot": "Bot dazusetzen",
+    "remove": "{{name}} entfernen",
+    "free": "Platz frei",
+    "start": "Karten geben",
+    "needMore_one": "Es fehlt noch {{count}} Spieler",
+    "needMore_other": "Es fehlen noch {{count}} Spieler",
+    "waitHost": "{{name}} startet das Spiel",
+    "leave": "Tisch verlassen",
+    "rules": "Regeln an diesem Tisch",
+    "offline": "nicht verbunden"
+  },
+  "options": {
+    "doppelkopf": {
+      "rounds": {
+        "label": "Runden",
+        "hint": "Gespielte Runden, Einmischen zählt nicht mit"
+      },
+      "nines": {
+        "label": "Mit Neunen",
+        "hint": "48 statt 40 Karten"
+      },
+      "secondTenWins": {
+        "label": "Zweite Herz 10 sticht die erste",
+        "hint": "Liegen beide im selben Stich, gewinnt die zweite"
+      },
+      "lastTrickFirstTen": {
+        "label": "Im letzten Stich gewinnt die erste",
+        "hint": "Ausnahme zur Regel darüber"
+      },
+      "pigs": {
+        "label": "Schweinchen",
+        "hint": "Beide Karo-Asse auf einer Hand sind die höchsten Trümpfe"
+      },
+      "superPigs": {
+        "label": "Superschweinchen",
+        "hint": "Beide Karo-Neunen schlagen die Schweinchen"
+      },
+      "poverty": {
+        "label": "Armut",
+        "hint": "Mit höchstens drei Trümpfen darfst du sie abgeben"
+      },
+      "throwNines": {
+        "label": "Einmischen mit fünf Neunen",
+        "hint": "Dann wird neu gegeben"
+      },
+      "bock": {
+        "label": "Bockrunden",
+        "hint": "Nach 120:120, verlorener Ansage oder Herzstich zählen vier Runden doppelt"
+      },
+      "mandatorySolo": {
+        "label": "Pflichtsolo",
+        "hint": "Jeder muss einmal allein spielen"
+      }
+    },
+    "skat": {
+      "rounds": {
+        "label": "Runden",
+        "hint": "Eingepasste Runden zählen nicht mit"
+      },
+      "kontra": {
+        "label": "Kontra und Re",
+        "hint": "Beides verdoppelt den Spielwert"
+      },
+      "ramsch": {
+        "label": "Ramsch",
+        "hint": "Passen alle, verliert, wer die meisten Augen nimmt"
+      },
+      "passSkat": {
+        "label": "Schieberamsch",
+        "hint": "Vorher wandert der Skat reihum"
+      },
+      "bock": {
+        "label": "Bockrunden",
+        "hint": "Nach 60:60, verlorenem Kontraspiel oder Grand Hand zählt doppelt"
+      },
+      "seegerFabian": {
+        "label": "Wertung nach Seeger-Fabian",
+        "hint": "50 Punkte je gewonnenem Spiel, die Gegner werden belohnt"
+      }
+    },
+    "durak": {
+      "rounds": {
+        "label": "Runden",
+        "hint": "Wer am seltensten Durak war, gewinnt"
+      },
+      "deck": {
+        "label": "Karten",
+        "hint": "24 Karten gehen nur bis vier Spieler"
+      },
+      "passing": {
+        "label": "Schieben erlaubt",
+        "hint": "Mit einer Karte gleichen Werts geht der Angriff weiter"
+      },
+      "neighbours": {
+        "label": "Nur Nachbarn werfen ein",
+        "hint": "Sonst dürfen es alle"
+      },
+      "firstFive": {
+        "label": "Erster Angriff mit höchstens fünf Karten",
+        "hint": "Bis zum ersten geschlagenen Angriff"
+      },
+      "durakDefends": {
+        "label": "Der Durak verteidigt zuerst",
+        "hint": "Sonst greift der niedrigste Trumpf an"
+      }
+    }
+  },
+  "suits": {
+    "clubs": "Kreuz",
+    "spades": "Pik",
+    "hearts": "Herz",
+    "diamonds": "Karo"
+  },
+  "cards": {
+    "name": "{{suit}} {{rank}}",
+    "index": {
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "10": "10",
+      "J": "B",
+      "Q": "D",
+      "K": "K",
+      "A": "A"
+    },
+    "rank": {
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "10": "10",
+      "J": "Bube",
+      "Q": "Dame",
+      "K": "König",
+      "A": "Ass"
+    }
+  },
+  "table": {
+    "round": "Runde {{round}} von {{total}}",
+    "yourTurn": "Du bist dran",
+    "turnOf": "{{name}} ist dran",
+    "waiting": "Warten auf die anderen",
+    "yourHand": "Deine Karten",
+    "tapAgain": "Zum Ausspielen noch einmal tippen",
+    "lastTrick": "Letzten Stich zeigen",
+    "dealer": "Geber",
+    "cards_one": "{{count}} Karte",
+    "cards_other": "{{count}} Karten",
+    "tricks_one": "{{count}} Stich",
+    "tricks_other": "{{count}} Stiche",
+    "scores": "Punkte",
+    "rules": "Regeln",
+    "settings": "Einstellungen",
+    "leave": "Verlassen",
+    "leaveTitle": "Tisch verlassen?",
+    "leaveText": "Ein Bot übernimmt deinen Platz. Zurückkehren kannst du dann nicht mehr.",
+    "leaveAlone": "Das laufende Spiel wird beendet.",
+    "stay": "Weiterspielen",
+    "offline": "offline",
+    "replace": "Durch Bot ersetzen",
+    "bock_one": "Bock, noch {{count}} Runde",
+    "bock_other": "Bock, noch {{count}} Runden"
+  },
+  "doko": {
+    "ask": "Was sagst du an?",
+    "askForced": "Dein Pflichtsolo ist fällig. Welches spielst du?",
+    "waitDeclare": "Die anderen überlegen noch",
+    "healthy": "Gesund",
+    "silentHint": "Du hältst beide Kreuz-Damen. Mit „Gesund“ spielst du still allein gegen alle.",
+    "vorbehalt": "Vorbehalt",
+    "wedding": "Hochzeit",
+    "poverty": "Armut",
+    "nines": "Einmischen",
+    "solo": "Solo",
+    "solos": {
+      "soloQueens": "Damensolo",
+      "soloJacks": "Bubensolo",
+      "soloNone": "Fleischlos",
+      "soloClubs": "Kreuzsolo",
+      "soloSpades": "Piksolo",
+      "soloHearts": "Herzsolo",
+      "soloDiamonds": "Karosolo"
+    },
+    "kinds": {
+      "normal": "Normalspiel",
+      "silent": "Stilles Solo",
+      "wedding": "Hochzeit",
+      "poverty": "Armut"
+    },
+    "give": "Lege drei Karten ab, darunter alle Trümpfe",
+    "giveBack": "Gib {{name}} drei Karten zurück",
+    "giveButton": "Abgeben ({{count}} von 3)",
+    "offer": "{{name}} hat Armut. Nimmst du die drei Karten?",
+    "take": "Mitnehmen",
+    "decline": "Ablehnen",
+    "offerOther": "{{name}} wird gefragt",
+    "exchange": "{{name}} tauscht Karten",
+    "returned_one": "{{count}} Trumpf ging zurück",
+    "returned_other": "{{count}} Trümpfe gingen zurück",
+    "re": "Re",
+    "kontra": "Kontra",
+    "levels": {
+      "2": "Keine 90",
+      "3": "Keine 60",
+      "4": "Keine 30",
+      "5": "Schwarz"
+    },
+    "more": "Mehr ansagen",
+    "pigs": "Schweinchen",
+    "superPigs": "Superschweinchen",
+    "soloist": "Solo",
+    "bride": "Hochzeit",
+    "poor": "Armut",
+    "result": {
+      "re": "Re gewinnt",
+      "kontra": "Kontra gewinnt",
+      "none": "Niemand gewinnt",
+      "points": "{{re}} zu {{kontra}} Augen",
+      "perPlayer": "Punkte pro Spieler",
+      "bock": "Bock: verdoppelt",
+      "solo": "Solospieler: dreifach"
+    },
+    "items": {
+      "won": "Gewonnen",
+      "under90": "Keine 90",
+      "under60": "Keine 60",
+      "under30": "Keine 30",
+      "schwarz": "Schwarz",
+      "saidRe": "Re angesagt",
+      "saidKontra": "Kontra angesagt",
+      "said90": "Keine 90 angesagt",
+      "said60": "Keine 60 angesagt",
+      "said30": "Keine 30 angesagt",
+      "saidSchwarz": "Schwarz angesagt",
+      "reached120": "120 gegen keine 90",
+      "reached90": "90 gegen keine 60",
+      "reached60": "60 gegen keine 30",
+      "reached30": "30 gegen schwarz",
+      "againstQueens": "Gegen die Alten",
+      "doppelkopf": "Doppelkopf",
+      "fox": "Fuchs gefangen",
+      "charlie": "Karlchen"
+    },
+    "playSolo": "Solo spielen"
+  },
+  "skat": {
+    "bidAsk": "Dein Gebot",
+    "bidFore": "Alle haben gepasst. Spielst du für 18?",
+    "holdAsk": "{{name}} bietet {{value}}. Hältst du?",
+    "bid": "{{value}} sagen",
+    "higher": "Höher",
+    "hold": "Ja, halten",
+    "pass": "Passen",
+    "passed": "passt",
+    "bidding": "{{name}} überlegt",
+    "takeAsk": "Du spielst allein. Nimmst du den Skat auf?",
+    "takeSkat": "Skat aufnehmen",
+    "playHand": "Hand spielen",
+    "declareAsk": "Wähle dein Spiel und drücke zwei Karten",
+    "declareHand": "Wähle dein Handspiel",
+    "declare": "{{game}} ansagen",
+    "pressed": "Gedrückt: {{count}} von 2",
+    "atLeast": "mindestens {{value}}, gereizt {{bid}}",
+    "tooLow": "Reicht nicht für {{bid}}",
+    "back": "Zurück",
+    "contracts": {
+      "clubs": "Kreuz",
+      "spades": "Pik",
+      "hearts": "Herz",
+      "diamonds": "Karo",
+      "grand": "Grand",
+      "null": "Null"
+    },
+    "handMark": "Hand",
+    "schneider": "Schneider",
+    "schwarz": "Schwarz",
+    "ouvert": "Ouvert",
+    "declarer": "Alleinspieler",
+    "idle": "setzt aus",
+    "idleYou": "Du gibst und setzt diese Runde aus",
+    "kontra": "Kontra",
+    "re": "Re",
+    "ramsch": "Ramsch",
+    "ramschAsk": "Ramsch. Nimmst du den Skat?",
+    "pushOn": "Ungesehen weiterschieben",
+    "pushAsk": "Drücke zwei Karten, aber keine Buben",
+    "push": "Weitergeben ({{count}} von 2)",
+    "phaseSkat": "{{name}} sieht sich den Skat an",
+    "openHand": "Offene Karten von {{name}}",
+    "result": {
+      "won": "{{name}} gewinnt {{game}}",
+      "lost": "{{name}} verliert {{game}}",
+      "points": "{{mine}} zu {{theirs}} Augen",
+      "overbid": "Überreizt: geboten waren {{bid}}",
+      "with": "mit {{n}}",
+      "without": "ohne {{n}}",
+      "value": "Spielwert",
+      "factor": "Zählt {{factor}}-fach",
+      "skat": "Im Skat lagen",
+      "ramsch": "Ramsch: {{names}} nimmt die meisten Augen",
+      "march": "{{name}} macht alle Stiche",
+      "ramschPoints": "{{points}} Augen"
+    },
+    "steps": {
+      "game": "Spiel",
+      "hand": "Hand",
+      "schneider": "Schneider",
+      "schneiderSaid": "angesagt",
+      "schwarz": "Schwarz",
+      "schwarzSaid": "angesagt",
+      "ouvert": "Ouvert",
+      "null": "Null"
+    },
+    "held": "hält {{value}}",
+    "declareNone": "Spiel wählen"
+  },
+  "durak": {
+    "attack": "Du greifst an. Spiel eine Karte aus.",
+    "defend": "Schlag die Karten oder nimm auf",
+    "defendTarget": "Welche Karte willst du schlagen?",
+    "add": "Du kannst Karten dazulegen",
+    "addTaking": "{{name}} nimmt auf. Legst du noch etwas dazu?",
+    "attacks": "{{name}} greift an",
+    "defends": "{{name}} verteidigt",
+    "maybeMore": "Kommt noch etwas dazu?",
+    "take": "Aufnehmen",
+    "done": "Nichts mehr",
+    "passOn": "Weiterschieben",
+    "beat": "Schlagen",
+    "taking": "nimmt auf",
+    "attacker": "Angriff",
+    "defender": "Abwehr",
+    "out": "fertig",
+    "youOut": "Du bist alle Karten los",
+    "trump": "Trumpf {{suit}}",
+    "stock_one": "Noch {{count}} Karte im Stapel",
+    "stock_other": "Noch {{count}} Karten im Stapel",
+    "taken": "{{name}} hat aufgenommen",
+    "beaten": "Abgewehrt",
+    "result": {
+      "durak": "{{name}} ist der Durak",
+      "you": "Du bist der Durak",
+      "draw": "Unentschieden, niemand ist der Durak"
+    },
+    "times_one": "{{count}} Mal Durak",
+    "times_other": "{{count}} Mal Durak"
+  },
+  "notice": {
+    "nines": "{{name}} hat fünf Neunen. Es wird neu gegeben.",
+    "poverty": "Niemand nimmt die Armut von {{name}}. Es wird neu gegeben.",
+    "allPassed": "Alle haben gepasst. Der Nächste gibt.",
+    "ramsch": "Alle haben gepasst. Es wird geramscht."
+  },
+  "summary": {
+    "next": "Nächste Runde",
+    "waiting_one": "Warten auf {{count}} Spieler",
+    "waiting_other": "Warten auf {{count}} Spieler",
+    "final": "Endstand",
+    "winner": "{{names}} gewinnt",
+    "winners": "{{names}} gewinnen",
+    "again": "Zurück zum Tisch",
+    "waitHost": "{{name}} öffnet den Tisch wieder",
+    "look": "Karten ansehen",
+    "show": "Abrechnung zeigen"
+  },
+  "scores": {
+    "title": "Punktestand",
+    "round": "Runde",
+    "total": "Summe",
+    "empty": "Nach der ersten Runde steht hier die Abrechnung."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "sound": "Töne",
+    "vibrate": "Vibrieren, wenn du dran bist",
+    "confirmPlay": "Karten erst beim zweiten Tippen ausspielen",
+    "motion": "Bewegung",
+    "motions": {
+      "system": "Wie im System",
+      "on": "An",
+      "off": "Aus"
+    }
+  },
+  "rules": {
+    "title": "Regeln",
+    "doppelkopf": [
+      {
+        "h": "Worum es geht",
+        "p": "Vier Spieler, zwei Parteien. Wer eine Kreuz-Dame hat, gehört zu Re, die anderen zu Kontra. Das weiß zunächst jeder nur von sich. Re braucht 121 der 240 Augen, Kontra 120."
+      },
+      {
+        "h": "Trümpfe",
+        "p": "Von oben: Herz 10, alle Damen, alle Buben (jeweils Kreuz, Pik, Herz, Karo), dann Karo Ass, 10, König, 9. Alles andere ist Fehl: Ass, 10, König, 9."
+      },
+      {
+        "h": "Bedienen",
+        "p": "Wird Trumpf gespielt, musst du Trumpf legen, bei Fehl die gleiche Farbe. Hast du sie nicht, ist alles erlaubt. Von zwei gleichen Karten gewinnt die erste."
+      },
+      {
+        "h": "Vorbehalte",
+        "p": "Vor dem ersten Stich sagst du Gesund oder meldest Solo, Armut oder Hochzeit. Bei einer Hochzeit wird Partner, wer den ersten fremden Stich macht, spätestens im dritten."
+      },
+      {
+        "h": "Ansagen",
+        "p": "Re oder Kontra geht, solange du mindestens 11 Karten hast, danach Keine 90 mit 10, Keine 60 mit 9, Keine 30 mit 8 und Schwarz mit 7. Ohne Neunen jeweils zwei weniger. Jede Ansage erhöht den Wert, muss aber auch erreicht werden."
+      },
+      {
+        "h": "Sonderpunkte",
+        "p": "Doppelkopf (ein Stich mit 40 Augen), Fuchs (Karo-Ass des Gegners), Karlchen (Kreuz-Bube macht den letzten Stich) und Gegen die Alten. Im Solo gibt es keine."
+      }
+    ],
+    "skat": [
+      {
+        "h": "Worum es geht",
+        "p": "Einer spielt allein gegen zwei. Er braucht 61 der 120 Augen. Zwei verdeckte Karten, der Skat, gehören ihm."
+      },
+      {
+        "h": "Reizen",
+        "p": "Mittelhand bietet Vorhand, bis einer passt, dann bietet Hinterhand. Du darfst so hoch reizen, wie dein Spiel wert ist. Ist es am Ende weniger wert, hast du überreizt und verlierst."
+      },
+      {
+        "h": "Spiele",
+        "p": "Im Farbspiel sind die vier Buben und eine Farbe Trumpf, im Grand nur die Buben. Reihenfolge: Ass, 10, König, Dame, 9, 8, 7. Bei Null darfst du keinen Stich machen, dort gilt Ass, König, Dame, Bube, 10, 9, 8, 7."
+      },
+      {
+        "h": "Spielwert",
+        "p": "Grundwert mal Stufen. Grundwerte: Karo 9, Herz 10, Pik 11, Kreuz 12, Grand 24. Stufen: die Spitzen, mit oder ohne denen du spielst, plus eins für das Spiel, dazu je eins für Hand, Schneider (90 Augen), Schwarz (alle Stiche), deren Ansage und Ouvert. Null zählt 23, 35, 46 oder 59."
+      },
+      {
+        "h": "Abrechnung",
+        "p": "Gewonnen zählt der Spielwert, verloren das Doppelte als Minus."
+      }
+    ],
+    "durak": [
+      {
+        "h": "Worum es geht",
+        "p": "Werde alle Karten los. Wer am Ende als Letzter noch welche hat, ist der Durak, der Dummkopf."
+      },
+      {
+        "h": "Angriff",
+        "p": "Der Angreifer legt eine Karte. Danach dürfen alle außer dem Verteidiger Karten dazulegen, deren Wert schon auf dem Tisch liegt. Insgesamt höchstens sechs und nie mehr, als der Verteidiger Karten hat."
+      },
+      {
+        "h": "Verteidigung",
+        "p": "Jede Karte wird mit einer höheren der gleichen Farbe oder mit Trumpf geschlagen. Ist alles geschlagen und niemand legt nach, sind die Karten aus dem Spiel und der Verteidiger greift als Nächster an."
+      },
+      {
+        "h": "Aufnehmen",
+        "p": "Wer nicht schlagen kann oder will, nimmt alles auf und setzt mit dem Angriff aus."
+      },
+      {
+        "h": "Nachziehen",
+        "p": "Nach jedem Angriff ziehen alle auf sechs Karten nach, zuerst der Angreifer, zuletzt der Verteidiger. Die offene Karte unter dem Stapel bestimmt Trumpf."
+      },
+      {
+        "h": "Schieben",
+        "p": "Nur wenn die Regel an ist: Solange noch nichts geschlagen wurde, legst du eine Karte gleichen Werts dazu und gibst den Angriff weiter."
+      }
+    ]
+  },
+  "errors": {
+    "MALFORMED_MESSAGE": "Der Server hat das nicht verstanden. Lade die Seite neu.",
+    "SERVER_FULL": "Der Server ist voll. Versuch es später noch einmal.",
+    "TOO_MANY_ROOMS": "Du hast zu viele Tische geöffnet. Warte ein paar Minuten.",
+    "NO_SUCH_ROOM": "Diesen Tisch gibt es nicht. Prüf den Code.",
+    "GAME_STARTED": "An diesem Tisch wird schon gespielt.",
+    "ROOM_FULL": "Der Tisch ist voll.",
+    "BAD_TOKEN": "Dein Platz ist nicht mehr frei.",
+    "SEAT_IN_USE": "Dein Platz ist in einem anderen Tab offen.",
+    "NOT_IN_ROOM": "Du sitzt an keinem Tisch.",
+    "HOST_ONLY": "Das kann nur der Gastgeber.",
+    "NO_SUCH_SEAT": "Diesen Platz gibt es nicht.",
+    "NOT_NOW": "Das geht gerade nicht.",
+    "NEED_MORE_PLAYERS": "Es fehlen noch Spieler.",
+    "STILL_CONNECTED": "Dieser Spieler ist noch verbunden.",
+    "NOT_YOUR_TURN": "Du bist nicht dran.",
+    "BAD_ACTION": "Das ist hier nicht erlaubt.",
+    "NO_SUCH_CARD": "Diese Karte hast du nicht.",
+    "MUST_FOLLOW_SUIT": "Du musst bedienen.",
+    "ALL_TRUMPS": "Alle Trümpfe müssen dabei sein.",
+    "TOO_LATE": "Dafür ist es zu spät.",
+    "BAD_BID": "Dieses Gebot geht nicht.",
+    "NO_JACKS": "Buben darfst du nicht drücken.",
+    "CANNOT_ADD": "Diese Karte passt nicht dazu.",
+    "CANNOT_BEAT": "Diese Karte schlägt sie nicht.",
+    "CANNOT_PASS_ON": "Schieben geht hier nicht."
+  }
+}

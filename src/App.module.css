@@ -1,0 +1,46 @@
+.app {
+  height: 100%;
+}
+
+.waiting {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  animation: late 0.4s ease-out 0.5s both;
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+
+.toasts {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+  width: min(92vw, 420px);
+}
+
+.toast {
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--on-block);
+  border-left: 6px solid var(--red);
+  font-weight: 500;
+  animation: drop 0.2s ease-out;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}

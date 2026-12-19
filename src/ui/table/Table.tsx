@@ -1,0 +1,155 @@
+import { useTranslation } from 'react-i18next'
+import type { RoomInfo } from '../../network/protocol'
+import { cx, useElementSize, useMediaQuery } from '../util'
+import { CardBack } from '../cards/CardFace'
+import { places, SizeContext } from './places'
+import styles from './Table.module.css'
+
+export interface Badge {
+  text: string
+  /** Filled in the spot colour: something said aloud. */
+  loud?: boolean
+}
+
+export interface SeatState {
+  active?: boolean
+  badges?: Badge[]
+  /** What the seat just said, e.g. a bid. */
+  say?: string | null
+  tricks?: number
+  /** Not taking part right now. */
+  away?: boolean
+}
+
+/** What every game's table gets from the common game screen. */
+export interface TableContext {
+  room: RoomInfo
+  isHost: boolean
+  name(seat: number): string
+  act(action: object): void
+  replaceWithBot(seat: number): void
+  /** The finished trick is still being shown. */
+  lingering: boolean
+  /** Shown instead of the game's own prompt once the round is over. */
+  after: React.ReactNode
+}
+
+function Badges({ list }: { list: Badge[] }) {
+  return list.map(b => (
+    <span key={b.text} className={cx(styles.badge, b.loud && styles.loud)}>
+      {b.text}
+    </span>
+  ))
+}
+
+/** Grain of the printing block: a few long carved lines. */
+function Grain() {
+  const line = (y: number, i: number) => `M0 ${y}C200 ${y + 14 * Math.sin(i)} 420 ${y - 16 * Math.cos(i * 1.7)} 600 ${y + 8 * Math.sin(i * 2.3)}S880 ${y + 18 * Math.cos(i)} 1000 ${y}`
+  return (
+    <svg className={styles.grain} viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden>
+      {Array.from({ length: 23 }, (_, i) => (
+        <path key={i} d={line(14 + i * 26, i)} strokeWidth={i % 4 === 0 ? 2 : 1} vectorEffect="non-scaling-stroke" />
+      ))}
+    </svg>
+  )
+}
+
+function Sun() {
+  return (
+    <svg className={styles.sun} viewBox="-50 -50 100 100" aria-hidden>
+      {Array.from({ length: 24 }, (_, i) => {
+        const a = (i / 24) * Math.PI * 2
+        const [x, y] = [Math.cos(a), Math.sin(a)]
+        const to = i % 2 ? 37 : 48
+        return <path key={i} d={`M${x * 19} ${y * 19}L${x * to} ${y * to}`} strokeWidth={i % 2 ? 1 : 2} />
+      })}
+      <circle r="12" fill="none" strokeWidth="1.600" />
+    </svg>
+  )
+}
+
+interface TableProps {
+  ctx: TableContext
+  me: number
+  handCounts: number[]
+  seat(seat: number): SeatState
+  /** Cards on the table. */
+  children: React.ReactNode
+  /** Between table and hand: open cards of another player. */
+  strip?: React.ReactNode
+  prompt: React.ReactNode
+  actions?: React.ReactNode
+  hand: React.ReactNode
+}
+
+/** The common table: opponents around it, cards in the middle, one place for prompts and buttons, the hand. */
+export function Table({ ctx, me, handCounts, seat, children, strip, prompt, actions, hand }: TableProps) {
+  const { t } = useTranslation()
+  const narrow = useMediaQuery('(max-width: 760px)')
+  const [ref, size] = useElementSize<HTMLDivElement>()
+  const n = handCounts.length
+  const own = seat(me)
+  return (
+    <div className={styles.table}>
+      <div className={styles.board}>
+        <Grain />
+        <ul className={cx(styles.seats, narrow && styles.row)}>
+          {Array.from({ length: n - 1 }, (_, k) => {
+            const s = (me + k + 1) % n
+            const info = ctx.room.seats[s]
+            const state = seat(s)
+            const place = places(n - 1)[k]
+            const count = handCounts[s]
+            return (
+              <li key={s} className={cx(styles.seat, state.active && styles.active, state.away && styles.away)} style={narrow ? undefined : { left: `${place.left}%`, top: `${place.top}%`, translate: `${-place.left}% ${place.top ? '-50%' : '0'}` }}>
+                {!narrow && count > 0 && (
+                  <span className={styles.backs} aria-hidden>
+                    {Array.from({ length: Math.min(count, 12) }, (_, i) => (
+                      <span key={i} style={{ rotate: `${(i - (Math.min(count, 12) - 1) / 2) * 4}deg` }}>
+                        <CardBack />
+                      </span>
+                    ))}
+                  </span>
+                )}
+                <span className={styles.plate}>
+                  <strong>{ctx.name(s)}</strong>
+                  <small>
+                    {info && !info.bot && !info.connected ? t('table.offline') : count > 0 || state.tricks === undefined ? t('table.cards', { count }) : ''}
+                    {!!state.tricks && `${count > 0 ? ', ' : ''}${t('table.tricks', { count: state.tricks })}`}
+                  </small>
+                </span>
+                {!!state.badges?.length && (
+                  <span className={styles.badges}>
+                    <Badges list={state.badges} />
+                  </span>
+                )}
+                {state.say && <span className={styles.say}>{state.say}</span>}
+                {ctx.isHost && info && !info.bot && !info.connected && (
+                  <button type="button" className={cx('btn btn-small', styles.replace)} onClick={() => ctx.replaceWithBot(s)}>
+                    {t('table.replace')}
+                  </button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        <div ref={ref} className={styles.centre}>
+          <Sun />
+          <SizeContext value={{ ...size, narrow }}>{size.width > 0 && children}</SizeContext>
+        </div>
+      </div>
+      {strip}
+      <div className={cx(styles.dock, own.active && styles.mine)}>
+        <div className={styles.own}>
+          <Badges list={own.badges ?? []} />
+          {!!own.tricks && <small>{t('table.tricks', { count: own.tricks })}</small>}
+        </div>
+        <div className={styles.prompt} role="status">
+          {ctx.after ?? prompt}
+        </div>
+        <div className={styles.actions}>{!ctx.after && actions}</div>
+      </div>
+      {hand}
+    </div>
+  )
+}

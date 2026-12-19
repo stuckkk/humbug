@@ -1,0 +1,23 @@
+.rules {
+  display: grid;
+  gap: 16px;
+}
+
+.rules h3 {
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.rules p {
+  max-width: 68ch;
+}
+
+.languageRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  font-weight: 500;
+}

@@ -1,0 +1,553 @@
+{
+  "app": {
+    "title": "Stich",
+    "connecting": "Connecting",
+    "reconnecting": "Connection lost. Trying again.",
+    "close": "Close",
+    "language": "Language"
+  },
+  "games": {
+    "doppelkopf": "Doppelkopf",
+    "skat": "Skat",
+    "durak": "Durak"
+  },
+  "home": {
+    "yourName": "Your name",
+    "namePlaceholder": "Name at the table",
+    "code": "Table code",
+    "join": "Join",
+    "playBots": "Play against bots",
+    "setup": "Set up a table",
+    "about": {
+      "doppelkopf": "Four players, two against two. Who plays with whom only shows during the game.",
+      "skat": "Three or four players. The highest bidder plays alone against the others.",
+      "durak": "Two to six players. Attack, beat, pick up. The last one holding cards loses."
+    },
+    "inviteTitle": "You are invited",
+    "nameFirst": "Enter your name first."
+  },
+  "setup": {
+    "title": "Set up {{game}}",
+    "seats": "Seats at the table",
+    "botLevel": "Bot strength",
+    "openTable": "Open a table for friends",
+    "preset": "Rule set",
+    "custom": "Own rules"
+  },
+  "levels": {
+    "relaxed": "Relaxed",
+    "sharp": "Sharp"
+  },
+  "presets": {
+    "house": "House rules",
+    "ddv": "Tournament (DDV)",
+    "isko": "Official (ISkO)",
+    "pub": "Pub rules",
+    "throwIn": "Throw-in (Podkidnoy)",
+    "passing": "Passing (Perevodnoy)"
+  },
+  "lobby": {
+    "code": "Table code",
+    "copyLink": "Copy invite link",
+    "copied": "Link copied",
+    "players": "At the table",
+    "host": "Host",
+    "you": "you",
+    "bot": "Bot",
+    "addBot": "Add a bot",
+    "remove": "Remove {{name}}",
+    "free": "Free seat",
+    "start": "Deal the cards",
+    "needMore_one": "{{count}} more player needed",
+    "needMore_other": "{{count}} more players needed",
+    "waitHost": "{{name}} starts the game",
+    "leave": "Leave table",
+    "rules": "Rules at this table",
+    "offline": "not connected"
+  },
+  "options": {
+    "doppelkopf": {
+      "rounds": {
+        "label": "Rounds",
+        "hint": "Rounds played; redeals do not count"
+      },
+      "nines": {
+        "label": "With nines",
+        "hint": "48 cards instead of 40"
+      },
+      "secondTenWins": {
+        "label": "Second ten of hearts beats the first",
+        "hint": "If both fall into one trick, the second wins"
+      },
+      "lastTrickFirstTen": {
+        "label": "In the last trick the first one wins",
+        "hint": "Exception to the rule above"
+      },
+      "pigs": {
+        "label": "Pigs (Schweinchen)",
+        "hint": "Both aces of diamonds in one hand are the highest trumps"
+      },
+      "superPigs": {
+        "label": "Super pigs",
+        "hint": "Both nines of diamonds beat the pigs"
+      },
+      "poverty": {
+        "label": "Poverty (Armut)",
+        "hint": "With three trumps or fewer you may give them away"
+      },
+      "throwNines": {
+        "label": "Redeal with five nines",
+        "hint": "The cards are dealt again"
+      },
+      "bock": {
+        "label": "Bock rounds",
+        "hint": "After 120:120, a lost announcement or a trick of hearts, four rounds count double"
+      },
+      "mandatorySolo": {
+        "label": "Compulsory solo",
+        "hint": "Everyone must play alone once"
+      }
+    },
+    "skat": {
+      "rounds": {
+        "label": "Rounds",
+        "hint": "Rounds in which everyone passes do not count"
+      },
+      "kontra": {
+        "label": "Kontra and Re",
+        "hint": "Each doubles the game"
+      },
+      "ramsch": {
+        "label": "Ramsch",
+        "hint": "If all pass, whoever takes the most points loses"
+      },
+      "passSkat": {
+        "label": "Pass the skat around",
+        "hint": "Before Ramsch, the skat goes round the table"
+      },
+      "bock": {
+        "label": "Bock rounds",
+        "hint": "After 60:60, a lost Kontra game or Grand Hand, rounds count double"
+      },
+      "seegerFabian": {
+        "label": "Seeger-Fabian scoring",
+        "hint": "50 points for each game won, and the defenders are rewarded"
+      }
+    },
+    "durak": {
+      "rounds": {
+        "label": "Rounds",
+        "hint": "Whoever was the Durak least often wins"
+      },
+      "deck": {
+        "label": "Cards",
+        "hint": "24 cards only work for up to four players"
+      },
+      "passing": {
+        "label": "Passing allowed",
+        "hint": "A card of the same rank sends the attack on"
+      },
+      "neighbours": {
+        "label": "Only neighbours throw in",
+        "hint": "Otherwise everyone may"
+      },
+      "firstFive": {
+        "label": "First attack of five cards at most",
+        "hint": "Until the first attack was beaten"
+      },
+      "durakDefends": {
+        "label": "The Durak defends first",
+        "hint": "Otherwise the lowest trump attacks"
+      }
+    }
+  },
+  "suits": {
+    "clubs": "clubs",
+    "spades": "spades",
+    "hearts": "hearts",
+    "diamonds": "diamonds"
+  },
+  "cards": {
+    "name": "{{rank}} of {{suit}}",
+    "index": {
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "10": "10",
+      "J": "J",
+      "Q": "Q",
+      "K": "K",
+      "A": "A"
+    },
+    "rank": {
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "10": "10",
+      "J": "Jack",
+      "Q": "Queen",
+      "K": "King",
+      "A": "Ace"
+    }
+  },
+  "table": {
+    "round": "Round {{round}} of {{total}}",
+    "yourTurn": "Your turn",
+    "turnOf": "{{name}} to play",
+    "waiting": "Waiting for the others",
+    "yourHand": "Your cards",
+    "tapAgain": "Tap again to play",
+    "lastTrick": "Show the last trick",
+    "dealer": "Dealer",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "tricks_one": "{{count}} trick",
+    "tricks_other": "{{count}} tricks",
+    "scores": "Scores",
+    "rules": "Rules",
+    "settings": "Settings",
+    "leave": "Leave",
+    "leaveTitle": "Leave the table?",
+    "leaveText": "A bot takes your seat. You cannot come back to it.",
+    "leaveAlone": "This ends the game in progress.",
+    "stay": "Keep playing",
+    "offline": "offline",
+    "replace": "Replace with a bot",
+    "bock_one": "Bock, {{count}} round left",
+    "bock_other": "Bock, {{count}} rounds left"
+  },
+  "doko": {
+    "ask": "What do you declare?",
+    "askForced": "Your compulsory solo is due. Which one do you play?",
+    "waitDeclare": "The others are still deciding",
+    "healthy": "Healthy",
+    "silentHint": "You hold both queens of clubs. With “Healthy” you secretly play alone against everyone.",
+    "vorbehalt": "Reservation",
+    "wedding": "Wedding",
+    "poverty": "Poverty",
+    "nines": "Redeal",
+    "solo": "Solo",
+    "solos": {
+      "soloQueens": "Queens solo",
+      "soloJacks": "Jacks solo",
+      "soloNone": "No trumps",
+      "soloClubs": "Clubs solo",
+      "soloSpades": "Spades solo",
+      "soloHearts": "Hearts solo",
+      "soloDiamonds": "Diamonds solo"
+    },
+    "kinds": {
+      "normal": "Normal game",
+      "silent": "Silent solo",
+      "wedding": "Wedding",
+      "poverty": "Poverty"
+    },
+    "give": "Put down three cards, including all trumps",
+    "giveBack": "Give three cards back to {{name}}",
+    "giveButton": "Hand over ({{count}} of 3)",
+    "offer": "{{name}} declared poverty. Do you take the three cards?",
+    "take": "Take them",
+    "decline": "Decline",
+    "offerOther": "{{name}} is being asked",
+    "exchange": "{{name}} exchanges cards",
+    "returned_one": "{{count}} trump went back",
+    "returned_other": "{{count}} trumps went back",
+    "re": "Re",
+    "kontra": "Kontra",
+    "levels": {
+      "2": "No 90",
+      "3": "No 60",
+      "4": "No 30",
+      "5": "Schwarz"
+    },
+    "more": "Announce more",
+    "pigs": "Pigs",
+    "superPigs": "Super pigs",
+    "soloist": "Solo",
+    "bride": "Wedding",
+    "poor": "Poverty",
+    "result": {
+      "re": "Re wins",
+      "kontra": "Kontra wins",
+      "none": "Nobody wins",
+      "points": "{{re}} to {{kontra}} points",
+      "perPlayer": "Score per player",
+      "bock": "Bock: doubled",
+      "solo": "Soloist: three times"
+    },
+    "items": {
+      "won": "Won",
+      "under90": "Under 90",
+      "under60": "Under 60",
+      "under30": "Under 30",
+      "schwarz": "No trick",
+      "saidRe": "Re announced",
+      "saidKontra": "Kontra announced",
+      "said90": "No 90 announced",
+      "said60": "No 60 announced",
+      "said30": "No 30 announced",
+      "saidSchwarz": "Schwarz announced",
+      "reached120": "120 against no 90",
+      "reached90": "90 against no 60",
+      "reached60": "60 against no 30",
+      "reached30": "30 against schwarz",
+      "againstQueens": "Against the queens",
+      "doppelkopf": "Doppelkopf",
+      "fox": "Fox caught",
+      "charlie": "Charlie"
+    },
+    "playSolo": "Play this solo"
+  },
+  "skat": {
+    "bidAsk": "Your bid",
+    "bidFore": "Everyone passed. Do you play for 18?",
+    "holdAsk": "{{name}} bids {{value}}. Do you hold?",
+    "bid": "Bid {{value}}",
+    "higher": "Higher",
+    "hold": "Yes, hold",
+    "pass": "Pass",
+    "passed": "passes",
+    "bidding": "{{name}} is thinking",
+    "takeAsk": "You play alone. Do you take the skat?",
+    "takeSkat": "Take the skat",
+    "playHand": "Play Hand",
+    "declareAsk": "Choose your game and put two cards away",
+    "declareHand": "Choose your Hand game",
+    "declare": "Declare {{game}}",
+    "pressed": "Put away: {{count}} of 2",
+    "atLeast": "at least {{value}}, bid {{bid}}",
+    "tooLow": "Not enough for {{bid}}",
+    "back": "Back",
+    "contracts": {
+      "clubs": "Clubs",
+      "spades": "Spades",
+      "hearts": "Hearts",
+      "diamonds": "Diamonds",
+      "grand": "Grand",
+      "null": "Null"
+    },
+    "handMark": "Hand",
+    "schneider": "Schneider",
+    "schwarz": "Schwarz",
+    "ouvert": "Ouvert",
+    "declarer": "Declarer",
+    "idle": "sits out",
+    "idleYou": "You deal and sit out this round",
+    "kontra": "Kontra",
+    "re": "Re",
+    "ramsch": "Ramsch",
+    "ramschAsk": "Ramsch. Do you take the skat?",
+    "pushOn": "Pass it on unseen",
+    "pushAsk": "Put two cards away, but no jacks",
+    "push": "Pass on ({{count}} of 2)",
+    "phaseSkat": "{{name}} looks at the skat",
+    "openHand": "Open cards of {{name}}",
+    "result": {
+      "won": "{{name}} wins {{game}}",
+      "lost": "{{name}} loses {{game}}",
+      "points": "{{mine}} to {{theirs}} points",
+      "overbid": "Overbid: the bid was {{bid}}",
+      "with": "with {{n}}",
+      "without": "without {{n}}",
+      "value": "Game value",
+      "factor": "Multiplied by {{factor}}",
+      "skat": "In the skat",
+      "ramsch": "Ramsch: {{names}} took the most points",
+      "march": "{{name}} takes every trick",
+      "ramschPoints": "{{points}} points"
+    },
+    "steps": {
+      "game": "game",
+      "hand": "Hand",
+      "schneider": "Schneider",
+      "schneiderSaid": "announced",
+      "schwarz": "Schwarz",
+      "schwarzSaid": "announced",
+      "ouvert": "Ouvert",
+      "null": "Null"
+    },
+    "held": "holds {{value}}",
+    "declareNone": "Choose a game"
+  },
+  "durak": {
+    "attack": "You attack. Play a card.",
+    "defend": "Beat the cards or pick up",
+    "defendTarget": "Which card do you want to beat?",
+    "add": "You can add cards",
+    "addTaking": "{{name}} picks up. Do you add anything?",
+    "attacks": "{{name}} attacks",
+    "defends": "{{name}} defends",
+    "maybeMore": "Is anything else coming?",
+    "take": "Pick up",
+    "done": "Nothing more",
+    "passOn": "Pass on",
+    "beat": "Beat",
+    "taking": "picks up",
+    "attacker": "Attack",
+    "defender": "Defence",
+    "out": "done",
+    "youOut": "You got rid of all your cards",
+    "trump": "Trump: {{suit}}",
+    "stock_one": "{{count}} card left in the stock",
+    "stock_other": "{{count}} cards left in the stock",
+    "taken": "{{name}} picked up",
+    "beaten": "Beaten off",
+    "result": {
+      "durak": "{{name}} is the Durak",
+      "you": "You are the Durak",
+      "draw": "A draw, nobody is the Durak"
+    },
+    "times_one": "Durak {{count}} time",
+    "times_other": "Durak {{count}} times"
+  },
+  "notice": {
+    "nines": "{{name}} has five nines. The cards are dealt again.",
+    "poverty": "Nobody takes the poverty of {{name}}. The cards are dealt again.",
+    "allPassed": "Everyone passed. The next player deals.",
+    "ramsch": "Everyone passed. This round is Ramsch."
+  },
+  "summary": {
+    "next": "Next round",
+    "waiting_one": "Waiting for {{count}} player",
+    "waiting_other": "Waiting for {{count}} players",
+    "final": "Final score",
+    "winner": "{{names}} wins",
+    "winners": "{{names}} win",
+    "again": "Back to the table",
+    "waitHost": "{{name}} reopens the table",
+    "look": "Look at the cards",
+    "show": "Show the result"
+  },
+  "scores": {
+    "title": "Scores",
+    "round": "Round",
+    "total": "Total",
+    "empty": "The results appear here after the first round."
+  },
+  "settings": {
+    "title": "Settings",
+    "sound": "Sounds",
+    "vibrate": "Vibrate when it is your turn",
+    "confirmPlay": "Play cards on the second tap",
+    "motion": "Motion",
+    "motions": {
+      "system": "Same as system",
+      "on": "On",
+      "off": "Off"
+    }
+  },
+  "rules": {
+    "title": "Rules",
+    "doppelkopf": [
+      {
+        "h": "The aim",
+        "p": "Four players, two sides. Whoever holds a queen of clubs is Re, the others are Kontra. At first everyone only knows their own side. Re needs 121 of the 240 points, Kontra 120."
+      },
+      {
+        "h": "Trumps",
+        "p": "From the top: ten of hearts, all queens, all jacks (each clubs, spades, hearts, diamonds), then ace, 10, king and 9 of diamonds. Everything else is a plain suit: ace, 10, king, 9."
+      },
+      {
+        "h": "Following",
+        "p": "If a trump is led you must play a trump, otherwise the same suit. If you have none, anything goes. Of two equal cards the first one wins."
+      },
+      {
+        "h": "Reservations",
+        "p": "Before the first trick you say Healthy or declare a solo, poverty or a wedding. In a wedding, whoever takes the first trick not won by the declarer becomes the partner, in the third trick at the latest."
+      },
+      {
+        "h": "Announcements",
+        "p": "Re or Kontra is possible while you hold at least 11 cards, then no 90 with 10, no 60 with 9, no 30 with 8 and Schwarz with 7. Two fewer without nines. Each one raises the stakes, but has to be reached."
+      },
+      {
+        "h": "Special points",
+        "p": "Doppelkopf (a trick worth 40), a caught fox (an opponent's ace of diamonds), Charlie (jack of clubs takes the last trick) and winning against the queens. Solos have none."
+      }
+    ],
+    "skat": [
+      {
+        "h": "The aim",
+        "p": "One player is alone against two and needs 61 of the 120 points. Two face-down cards, the skat, belong to them."
+      },
+      {
+        "h": "Bidding",
+        "p": "Middlehand bids to forehand until one passes, then rearhand bids. You may go as high as your game is worth. If it turns out to be worth less, you have overbid and lose."
+      },
+      {
+        "h": "Games",
+        "p": "In a suit game the four jacks and one suit are trumps, in Grand only the jacks. Order: ace, 10, king, queen, 9, 8, 7. In Null you must not take a trick; there the order is ace, king, queen, jack, 10, 9, 8, 7."
+      },
+      {
+        "h": "Game value",
+        "p": "Base value times steps. Base values: diamonds 9, hearts 10, spades 11, clubs 12, Grand 24. Steps: the row of top trumps you play with or without, plus one for the game, and one each for Hand, Schneider (90 points), Schwarz (all tricks), announcing them, and Ouvert. Null counts 23, 35, 46 or 59."
+      },
+      {
+        "h": "Scoring",
+        "p": "A won game counts its value, a lost one minus twice its value."
+      }
+    ],
+    "durak": [
+      {
+        "h": "The aim",
+        "p": "Get rid of all your cards. The last player still holding some is the Durak, the fool."
+      },
+      {
+        "h": "Attack",
+        "p": "The attacker plays a card. Then everyone but the defender may add cards whose rank already lies on the table. Six at most, and never more than the defender has cards."
+      },
+      {
+        "h": "Defence",
+        "p": "Each card is beaten by a higher one of its suit or by a trump. Once everything is beaten and nobody adds more, the cards leave the game and the defender attacks next."
+      },
+      {
+        "h": "Picking up",
+        "p": "If you cannot or do not want to beat the cards, you pick up everything and miss your attack."
+      },
+      {
+        "h": "Drawing",
+        "p": "After each attack everyone draws up to six cards, first the attacker, last the defender. The open card under the stock sets the trump suit."
+      },
+      {
+        "h": "Passing",
+        "p": "Only if the rule is on: while nothing has been beaten yet, you add a card of the same rank and send the attack on."
+      }
+    ]
+  },
+  "errors": {
+    "MALFORMED_MESSAGE": "The server did not understand that. Reload the page.",
+    "SERVER_FULL": "The server is full. Try again later.",
+    "TOO_MANY_ROOMS": "You have opened too many tables. Wait a few minutes.",
+    "NO_SUCH_ROOM": "This table does not exist. Check the code.",
+    "GAME_STARTED": "This table is already playing.",
+    "ROOM_FULL": "The table is full.",
+    "BAD_TOKEN": "Your seat is no longer available.",
+    "SEAT_IN_USE": "Your seat is open in another tab.",
+    "NOT_IN_ROOM": "You are not at a table.",
+    "HOST_ONLY": "Only the host can do that.",
+    "NO_SUCH_SEAT": "This seat does not exist.",
+    "NOT_NOW": "That is not possible right now.",
+    "NEED_MORE_PLAYERS": "More players are needed.",
+    "STILL_CONNECTED": "This player is still connected.",
+    "NOT_YOUR_TURN": "It is not your turn.",
+    "BAD_ACTION": "That is not allowed here.",
+    "NO_SUCH_CARD": "You do not have this card.",
+    "MUST_FOLLOW_SUIT": "You must follow suit.",
+    "ALL_TRUMPS": "All trumps must be included.",
+    "TOO_LATE": "It is too late for that.",
+    "BAD_BID": "This bid is not possible.",
+    "NO_JACKS": "You may not put jacks away.",
+    "CANNOT_ADD": "This card does not fit.",
+    "CANNOT_BEAT": "This card does not beat it.",
+    "CANNOT_PASS_ON": "You cannot pass on here."
+  }
+}

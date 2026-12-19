@@ -1,0 +1,137 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+label.row {
+  cursor: pointer;
+}
+
+.off {
+  opacity: 0.45;
+}
+
+.text {
+  min-width: 0;
+  font-weight: 500;
+}
+
+.text small {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 13px;
+  background: transparent;
+  cursor: inherit;
+  transition: background 0.15s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.15s;
+}
+
+.switch:checked {
+  background: var(--block);
+  border-color: var(--block);
+}
+
+.switch:checked::after {
+  transform: translateX(20px);
+  background: var(--paper);
+}
+
+.stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: none;
+  max-width: 100%;
+}
+
+.choice {
+  min-width: 38px;
+  min-height: 36px;
+  padding: 0.2em 0.65em;
+  border: 1.5px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.choice:hover:not(:disabled) {
+  border-color: currentColor;
+}
+
+.choice[aria-checked='true'] {
+  background: var(--block);
+  border-color: var(--block);
+  color: var(--on-block);
+}
+
+.choice:disabled:not([aria-checked='true']) {
+  opacity: 0.4;
+}
+
+@media (max-width: 480px) {
+  .row:has(> .choices > :nth-child(5)) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.language {
+  display: inline-flex;
+}
+
+.language button {
+  min-height: 38px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  opacity: 0.55;
+}
+
+.language button[aria-checked='true'] {
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.language button:hover {
+  opacity: 1;
+}

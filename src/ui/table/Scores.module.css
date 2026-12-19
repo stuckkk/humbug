@@ -1,0 +1,91 @@
+.scroll {
+  overflow-x: auto;
+}
+
+.sheet {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet th,
+.sheet td {
+  padding: 6px 8px;
+  text-align: right;
+}
+
+.sheet th:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+
+.sheet thead th {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  border-bottom: 2px solid var(--ink);
+}
+
+.sheet tbody tr:nth-child(4n) > * {
+  border-bottom: 1px solid var(--edge);
+}
+
+.sheet tfoot > tr > * {
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.minus {
+  color: #b32c1e;
+}
+
+.standings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4em 4em;
+  gap: 8px;
+  align-items: baseline;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--edge);
+  text-align: right;
+}
+
+.standings li:last-child {
+  border-bottom: 0;
+}
+
+.standings strong {
+  font-size: 1.15rem;
+}
+
+.name {
+  font-variant-numeric: normal;
+  text-align: left;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.name small {
+  margin-left: 8px;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.times {
+  grid-column: 2 / 4;
+  white-space: nowrap;
+}
+
+.me {
+  background: var(--paper-2);
+  border-radius: 4px;
+  font-weight: 600;
+}

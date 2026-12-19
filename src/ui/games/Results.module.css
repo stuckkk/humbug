@@ -1,0 +1,56 @@
+.lead {
+  margin-top: 6px;
+  font-size: 1.05rem;
+}
+
+.warn {
+  margin-top: 6px;
+  color: #b32c1e;
+  font-weight: 600;
+}
+
+.items {
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 3px 10px;
+}
+
+.items span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.items .sum {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.skat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 10px;
+}
+
+.mini {
+  width: 46px;
+  height: 69px;
+}
+
+.fool {
+  display: block;
+  height: 150px;
+  margin: -4px auto 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--block);
+}
