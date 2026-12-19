@@ -1,6 +1,7 @@
 /** How many rooms one network address may create per window. Below the per-server limit
- *  (MAX_ROOMS) this keeps a single client from filling the server by itself. */
-export const DEFAULT_CREATES_PER_WINDOW = 10
+ *  (MAX_ROOMS) this keeps a single client from filling the server by itself. Every solo game is a
+ *  room too, and a household shares one address, so there is room for trying things out. */
+export const DEFAULT_CREATES_PER_WINDOW = 30
 export const DEFAULT_CREATE_WINDOW_MS = 10 * 60 * 1000
 
 export class CreationLimiter {
