@@ -16,21 +16,17 @@
     "namePlaceholder": "Name am Tisch",
     "code": "Tischcode",
     "join": "Beitreten",
-    "playBots": "Gegen Bots spielen",
-    "setup": "Tisch einrichten",
     "about": {
       "doppelkopf": "Zu viert, zwei gegen zwei. Wer mit wem spielt, zeigt sich erst im Spiel.",
       "skat": "Zu dritt oder zu viert. Wer am höchsten reizt, spielt allein gegen die anderen.",
       "durak": "Zwei bis sechs Spieler. Angreifen, schlagen, aufnehmen. Wer zuletzt Karten hält, verliert."
     },
     "inviteTitle": "Einladung an einen Tisch",
-    "nameFirst": "Trag zuerst deinen Namen ein."
+    "play": "Spielen",
+    "nameTitle": "Wie heißt du?"
   },
   "setup": {
-    "title": "{{game}} einrichten",
-    "seats": "Plätze am Tisch",
     "botLevel": "Stärke der Bots",
-    "openTable": "Tisch für Freunde öffnen",
     "preset": "Regelpaket",
     "custom": "Eigene Regeln"
   },
@@ -44,7 +40,8 @@
     "isko": "Offiziell (ISkO)",
     "pub": "Kneipenskat",
     "throwIn": "Einwerfen (Podkidnoy)",
-    "passing": "Schieben (Perevodnoy)"
+    "passing": "Schieben (Perevodnoy)",
+    "humbug": "Humbug (Bluffen)"
   },
   "lobby": {
     "code": "Tischcode",
@@ -56,14 +53,18 @@
     "bot": "Bot",
     "addBot": "Bot dazusetzen",
     "remove": "{{name}} entfernen",
-    "free": "Platz frei",
     "start": "Karten geben",
     "needMore_one": "Es fehlt noch {{count}} Spieler",
     "needMore_other": "Es fehlen noch {{count}} Spieler",
     "waitHost": "{{name}} startet das Spiel",
     "leave": "Tisch verlassen",
     "rules": "Regeln an diesem Tisch",
-    "offline": "nicht verbunden"
+    "offline": "nicht verbunden",
+    "free_one": "{{count}} Platz frei",
+    "free_other": "{{count}} Plätze frei",
+    "invite": "Mit Freunden spielen",
+    "inviteBots": "Schick ihnen den Link. Wer beitritt, übernimmt den Platz eines Bots.",
+    "inviteHint": "Schick ihnen den Link oder sag ihnen den Code."
   },
   "options": {
     "doppelkopf": {
@@ -150,6 +151,10 @@
       "neighbours": {
         "label": "Nur Nachbarn werfen ein",
         "hint": "Sonst dürfen es alle"
+      },
+      "bluffing": {
+        "label": "Bluffen erlaubt",
+        "hint": "Angreifer dürfen unpassende Karten dazulegen. Wer es merkt, ruft Humbug!"
       },
       "firstFive": {
         "label": "Erster Angriff mit höchstens fünf Karten",
@@ -408,13 +413,22 @@
       "draw": "Unentschieden, niemand ist der Durak"
     },
     "times_one": "{{count}} Mal Durak",
-    "times_other": "{{count}} Mal Durak"
+    "times_other": "{{count}} Mal Durak",
+    "call": "Humbug!",
+    "callTarget": "Welche Karte ist ein Bluff?",
+    "caught": "ertappt",
+    "tapBluff": "Das ist nicht erlaubt. Zum Bluffen noch einmal tippen.",
+    "addBluff": "Von dir passt nichts. Willst du bluffen?",
+    "addedTaking": "Es wurde etwas dazugelegt. Nimmst du das so hin?",
+    "accept": "Passt so"
   },
   "notice": {
     "nines": "{{name}} hat fünf Neunen. Es wird neu gegeben.",
     "poverty": "Niemand nimmt die Armut von {{name}}. Es wird neu gegeben.",
     "allPassed": "Alle haben gepasst. Der Nächste gibt.",
-    "ramsch": "Alle haben gepasst. Es wird geramscht."
+    "ramsch": "Alle haben gepasst. Es wird geramscht.",
+    "bluffCaught": "Humbug! {{other}} hat {{name}} beim Bluffen ertappt.",
+    "bluffWrong": "Kein Humbug: Die Karte von {{other}} war erlaubt. {{name}} darf in diesem Angriff nicht mehr rufen."
   },
   "summary": {
     "next": "Nächste Runde",
@@ -436,6 +450,21 @@
   },
   "settings": {
     "title": "Einstellungen",
+    "music": "Musik",
+    "musicHint": "Am Tisch, vor und während des Spiels",
+    "musicStyle": "Musikstil",
+    "musicStyles": {
+      "calm": "Ruhig",
+      "lounge": "Lounge",
+      "tavern": "Wirtshaus",
+      "suspense": "Spannung"
+    },
+    "musicVolume": "Lautstärke der Musik",
+    "musicVolumes": {
+      "low": "Leise",
+      "medium": "Mittel",
+      "high": "Laut"
+    },
     "sound": "Töne",
     "vibrate": "Vibrieren, wenn du dran bist",
     "confirmPlay": "Karten erst beim zweiten Tippen ausspielen",
@@ -520,6 +549,10 @@
       {
         "h": "Schieben",
         "p": "Nur wenn die Regel an ist: Solange noch nichts geschlagen wurde, legst du eine Karte gleichen Werts dazu und gibst den Angriff weiter."
+      },
+      {
+        "h": "Bluffen",
+        "p": "Nur wenn die Regel an ist: Beim Angriff darfst du auch Karten dazulegen, die nicht erlaubt sind. Solange so eine Karte nicht geschlagen ist, kann jeder andere „Humbug!“ rufen. Stimmt es, geht sie auf die Hand zurück, und wer ertappt wurde, darf bis zum nächsten Geben nicht mehr bluffen. Wer zu Unrecht ruft, darf es in diesem Angriff nicht noch einmal."
       }
     ]
   },
@@ -548,6 +581,7 @@
     "NO_JACKS": "Buben darfst du nicht drücken.",
     "CANNOT_ADD": "Diese Karte passt nicht dazu.",
     "CANNOT_BEAT": "Diese Karte schlägt sie nicht.",
-    "CANNOT_PASS_ON": "Schieben geht hier nicht."
+    "CANNOT_PASS_ON": "Schieben geht hier nicht.",
+    "CANNOT_CALL": "Diese Karte kannst du nicht mehr anzweifeln."
   }
 }

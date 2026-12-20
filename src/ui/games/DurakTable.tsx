@@ -79,6 +79,7 @@ export function DurakTable({ view, ctx }: { view: DurakView; ctx: TableContext }
   const act = (a: DurakAction) => ctx.act(a)
   const active = activeSeats(view)
   const [choice, setChoice] = useState<string | null>(null)
+  const [picking, setPicking] = useState(false)
   const rules = durakOrder(view.trump)
 
   const targetsOf = (id: string) => view.canDefend[id] ?? []
@@ -90,11 +91,18 @@ export function DurakTable({ view, ctx }: { view: DurakView; ctx: TableContext }
     else if (targets.length) act({ type: 'defend', card: c.id, target: targets[0] })
     else if (pass) act({ type: 'passOn', card: c.id })
     else if (view.canAttack.includes(c.id)) act({ type: 'attack', card: c.id })
+    else if (view.canBluff.includes(c.id)) act({ type: 'attack', card: c.id })
   }
-  const { raised, tap } = usePlay(view, use_)
+  const { raised, tap } = usePlay(view, use_, view.canBluff)
 
   const selected = choice && view.hand.some(c => c.id === choice) && targetsOf(choice).length + Number(view.canPassOn.includes(choice)) > 1 ? choice : null
   const usable = new Set([...view.canAttack, ...Object.keys(view.canDefend), ...view.canPassOn])
+  // Choosing which of several cards to call.
+  const calling = picking && view.canCall.length > 1
+  const call = (card: string) => {
+    setPicking(false)
+    act({ type: 'call', card })
+  }
   const out = view.out.includes(me)
   const defending = view.canTake
   const name = ctx.name
@@ -105,6 +113,7 @@ export function DurakTable({ view, ctx }: { view: DurakView; ctx: TableContext }
     if (view.out.includes(seat)) return [{ text: t('durak.out') }]
     if (seat === view.defender) list.push(view.taking ? { text: t('durak.taking'), loud: true } : { text: t('durak.defender') })
     else if (seat === view.attacker) list.push({ text: t('durak.attacker') })
+    if (view.caught[seat]) list.push({ text: t('durak.caught') })
     return list
   }
 
@@ -126,16 +135,25 @@ export function DurakTable({ view, ctx }: { view: DurakView; ctx: TableContext }
         </button>
       </>
     )
-  } else if (view.defender === me) prompt = t('durak.maybeMore')
-  else if (view.canDone) {
-    prompt = view.taking ? t('durak.addTaking', { name: name(view.defender) }) : t('durak.add')
+  } else if (view.defender === me) {
+    prompt = t(view.canDone ? 'durak.addedTaking' : 'durak.maybeMore')
+    if (view.canDone)
+      actions = (
+        <button type="button" className="btn" onClick={() => act({ type: 'done' })}>
+          {t('durak.accept')}
+        </button>
+      )
+  } else if (view.canDone) {
+    if (!view.canAttack.length) prompt = t('durak.addBluff')
+    else prompt = view.taking ? t('durak.addTaking', { name: name(view.defender) }) : t('durak.add')
     actions = (
       <button type="button" className="btn" onClick={() => act({ type: 'done' })}>
         {t('durak.done')}
       </button>
     )
   } else prompt = active.length ? t('durak.defends', { name: name(view.defender) }) : t('table.waiting')
-  if (raised.length && usable.size) prompt = t('table.tapAgain')
+  if (raised.length) prompt = t(view.canBluff.includes(raised[0]) ? 'durak.tapBluff' : 'table.tapAgain')
+  if (calling) prompt = t('durak.callTarget')
 
   const last = view.lastBout
   const pairs = ctx.lingering && last ? last.pairs : view.table
@@ -147,19 +165,43 @@ export function DurakTable({ view, ctx }: { view: DurakView; ctx: TableContext }
       handCounts={view.handCounts}
       seat={s => ({ active: active.includes(s), badges: badges(s), away: view.out.includes(s) })}
       prompt={prompt}
-      actions={actions}
+      actions={
+        <>
+          {/* Offered for every card alike; whether it is a bluff is for the player to see. */}
+          {view.canCall.length > 0 && !ctx.lingering && (
+            <button
+              type="button"
+              className={cx('btn', styles.humbug)}
+              aria-pressed={view.canCall.length > 1 ? calling : undefined}
+              onClick={() => {
+                setChoice(null)
+                if (view.canCall.length === 1) call(view.canCall[0])
+                else setPicking(!calling)
+              }}
+            >
+              {t('durak.call')}
+            </button>
+          )}
+          {actions}
+        </>
+      }
       hand={
         <Hand
           cards={sortHand(view.hand, rules)}
           label={t('table.yourHand')}
-          usable={usable.size > 0 && !ctx.lingering ? usable : null}
+          usable={(usable.size > 0 || view.canBluff.length > 0) && !ctx.lingering ? usable : null}
+          risky={view.canBluff}
           raised={selected ? [selected] : raised}
           isTrump={c => c.suit === view.trump}
-          onCard={c => (selected === c.id ? setChoice(null) : tap(c))}
+          onCard={c => {
+            setPicking(false)
+            if (selected === c.id) setChoice(null)
+            else tap(c)
+          }}
         />
       }
     >
-      <Battlefield view={view} pairs={pairs} outcome={outcome} targets={selected ? targetsOf(selected) : []} onTarget={target => selected && act({ type: 'defend', card: selected, target })} />
+      <Battlefield view={view} pairs={pairs} outcome={outcome} targets={calling ? view.canCall : selected ? targetsOf(selected) : []} onTarget={target => (calling ? call(target) : selected && act({ type: 'defend', card: selected, target }))} />
     </Table>
   )
 }

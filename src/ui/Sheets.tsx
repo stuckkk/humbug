@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { holdMusic } from '../audio/music'
 import { GAME_IDS, type GameId } from '../core/ids'
-import { updateSettings, useSettings, type ClientSettings } from '../settings/clientSettings'
+import { MUSIC_STYLES, MUSIC_VOLUMES, updateSettings, useSettings, type ClientSettings } from '../settings/clientSettings'
 import { Choice, LanguageToggle, Switch } from './Controls'
 import styles from './Sheets.module.css'
 
@@ -35,8 +36,28 @@ export function AllRules() {
 export function SettingsForm() {
   const { t } = useTranslation()
   const s = useSettings()
+  // So that a style can be heard while choosing, also on the home page.
+  useEffect(holdMusic, [])
   return (
     <div>
+      <Switch label={t('settings.music')} hint={t('settings.musicHint')} checked={s.music} onChange={music => updateSettings({ music })} />
+      {s.music && (
+        <>
+          <Choice<ClientSettings['musicStyle']>
+            stacked
+            label={t('settings.musicStyle')}
+            value={s.musicStyle}
+            options={MUSIC_STYLES.map(m => ({ value: m, label: t(`settings.musicStyles.${m}`) }))}
+            onChange={musicStyle => updateSettings({ musicStyle })}
+          />
+          <Choice<ClientSettings['musicVolume']>
+            label={t('settings.musicVolume')}
+            value={s.musicVolume}
+            options={MUSIC_VOLUMES.map(v => ({ value: v, label: t(`settings.musicVolumes.${v}`) }))}
+            onChange={musicVolume => updateSettings({ musicVolume })}
+          />
+        </>
+      )}
       <Switch label={t('settings.sound')} checked={s.sound} onChange={sound => updateSettings({ sound })} />
       <Switch label={t('settings.confirmPlay')} checked={s.confirmPlay} onChange={confirmPlay => updateSettings({ confirmPlay })} />
       <Switch label={t('settings.vibrate')} checked={s.vibrate} onChange={vibrate => updateSettings({ vibrate })} />

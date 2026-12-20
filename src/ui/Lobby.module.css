@@ -2,16 +2,33 @@
   min-height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(380px, 1fr);
+  grid-template-rows: auto 1fr;
   background: var(--block);
 }
 
+/* Leave on the left, the rest on the right, above the table only. */
+.bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px clamp(10px, 4.200vw, 54px) 0;
+}
+
+.bar nav {
+  display: flex;
+  align-items: center;
+}
+
 .table {
+  grid-column: 1;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 18px;
-  padding: clamp(20px, 5vw, 64px);
+  padding: clamp(14px, 2.500vw, 32px) clamp(20px, 5vw, 64px) clamp(20px, 5vw, 64px);
   overflow: hidden;
 }
 
@@ -36,7 +53,23 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  max-width: 440px;
+  width: min(100%, 440px);
+  padding: 16px;
+  border-radius: 6px;
+  background: var(--deep);
+}
+
+.invite h2 {
+  font-size: 1.7rem;
+}
+
+.invite h2,
+.invite p {
+  flex: 1 1 100%;
+}
+
+.invite p {
+  color: var(--on-block-2);
 }
 
 .invite strong {
@@ -51,7 +84,7 @@
   padding: 0.35em 0.7em;
   border: 1.5px solid var(--edge);
   border-radius: 6px;
-  background: var(--deep);
+  background: transparent;
   font-size: 0.9rem;
 }
 
@@ -78,6 +111,10 @@
 .seats .free {
   background: var(--deep);
   color: var(--on-block-2);
+}
+
+.seats .free {
+  justify-content: space-between;
 }
 
 .free button {
@@ -126,7 +163,19 @@
   gap: 8px;
 }
 
+.deal {
+  min-height: 50px;
+  font-size: 1.1rem;
+}
+
+.actions,
+.deal {
+  width: min(100%, 440px);
+}
+
 .rules {
+  grid-column: 2;
+  grid-row: 1 / 3;
   padding: clamp(20px, 3vw, 40px);
 }
 
@@ -135,10 +184,26 @@
   margin-bottom: 8px;
 }
 
+@media (max-width: 480px) {
+  .bar {
+    padding-inline: 8px;
+  }
+
+  .bar button {
+    padding: 0.25em 0.4em;
+  }
+}
+
 @media (max-width: 900px) {
   .page {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     align-content: start;
+  }
+
+  .rules {
+    grid-column: 1;
+    grid-row: auto;
   }
 
   .art {

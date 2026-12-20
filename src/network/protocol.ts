@@ -21,11 +21,12 @@ export interface RoomInfo {
 }
 
 export type ClientMessage =
+  // `bots` fills the table up to that many seats; the host still starts the game.
   // tabId identifies one browser tab, so a second tab of the same browser cannot take over a live seat.
-  | { type: 'create'; name: string; game: GameId; options?: unknown; solo?: { level: BotLevel; seats: number }; tabId?: string }
+  | { type: 'create'; name: string; game: GameId; options?: unknown; bots?: { level: BotLevel; seats: number }; tabId?: string }
   | { type: 'join'; roomId: string; name: string; tabId?: string }
   | { type: 'rejoin'; roomId: string; token: string; tabId?: string }
-  | { type: 'setGame'; game: GameId }
+  | { type: 'setGame'; game: GameId; options?: unknown }
   | { type: 'setOptions'; options: unknown }
   | { type: 'addBot'; level: BotLevel }
   | { type: 'setBotLevel'; seatId: string; level: BotLevel }
@@ -64,6 +65,7 @@ export const SERVER_ERRORS = [
   'CANNOT_ADD',
   'CANNOT_BEAT',
   'CANNOT_PASS_ON',
+  'CANNOT_CALL',
 ] as const
 export type ServerError = (typeof SERVER_ERRORS)[number]
 
@@ -91,14 +93,14 @@ export function isClientMessage(msg: unknown): msg is ClientMessage {
         isGame(msg.game) &&
         optStr(msg.tabId) &&
         (msg.options === undefined || isObject(msg.options)) &&
-        (msg.solo === undefined || (isObject(msg.solo) && isLevel(msg.solo.level) && Number.isInteger(msg.solo.seats)))
+        (msg.bots === undefined || (isObject(msg.bots) && isLevel(msg.bots.level) && Number.isInteger(msg.bots.seats)))
       )
     case 'join':
       return str(msg.roomId) && str(msg.name) && optStr(msg.tabId)
     case 'rejoin':
       return str(msg.roomId) && str(msg.token) && optStr(msg.tabId)
     case 'setGame':
-      return isGame(msg.game)
+      return isGame(msg.game) && (msg.options === undefined || isObject(msg.options))
     case 'setOptions':
       return isObject(msg.options)
     case 'addBot':

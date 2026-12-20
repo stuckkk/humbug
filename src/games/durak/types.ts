@@ -6,6 +6,7 @@ export interface DurakOptions {
   neighbours: boolean
   deck: 24 | 36 | 52
   firstFive: boolean
+  bluffing: boolean
   durakDefends: boolean
   rounds: number
 }
@@ -60,6 +61,12 @@ export interface DurakState extends BaseState {
   lastBout: Bout | null
   bouts: number
   notice: BaseView['notice']
+  /** Added cards on the table that were not allowed. Secret: never part of a view. */
+  bluffs: string[]
+  /** Seats caught bluffing since the deal; they cannot bluff again. */
+  caught: boolean[]
+  /** Seats that called a proper card in this attack; they cannot call again. */
+  wrongCall: boolean[]
   history: DurakRecord[]
   rng: number
 }
@@ -68,6 +75,7 @@ export type DurakAction =
   | { type: 'attack'; card: string }
   | { type: 'defend'; card: string; target: string }
   | { type: 'passOn'; card: string }
+  | { type: 'call'; card: string }
   | { type: 'take' }
   | { type: 'done' }
   | { type: 'ready' }
@@ -92,11 +100,16 @@ export interface DurakView extends BaseView {
   bouts: number
   /** Cards the viewer may attack with or add now. */
   canAttack: string[]
+  /** Cards the viewer could only add as a bluff. */
+  canBluff: string[]
+  /** Cards on the table the viewer may call, whether they are bluffs or not. */
+  canCall: string[]
+  caught: boolean[]
   /** For each of the viewer's cards: the attack cards it can beat now. */
   canDefend: Record<string, string[]>
   canPassOn: string[]
   canTake: boolean
-  /** The game waits for the viewer to add a card or decline. */
+  /** The game waits for the viewer to add a card (or, picking up, to call one) or decline. */
   canDone: boolean
   history: DurakRecord[]
 }

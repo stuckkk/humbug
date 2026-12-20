@@ -8,11 +8,12 @@ leave their imprint on the table.
 |---|---|---|---|
 | Doppelkopf | 4 | House rules with nines | nines, second ♥10 wins, last-trick exception, pigs, super pigs, poverty, redeal with five nines, Bock rounds, compulsory solo; preset "Tournament (DDV)" |
 | Skat | 3 or 4 | Official rules (ISkO) | Kontra and Re, Ramsch, passing the skat, Bock rounds, Seeger-Fabian scoring; preset "Pub rules" |
-| Durak | 2 to 6 | Throw-in (Podkidnoy) | passing on (Perevodnoy), neighbours only, 24/36/52 cards, first attack of five, the Durak defends first |
+| Durak | 2 to 6 | Throw-in (Podkidnoy) | passing on (Perevodnoy), neighbours only, bluffing (attack with cards that do not fit until someone calls "Humbug!"), 24/36/52 cards, first attack of five, the Durak defends first |
 
 Bots come in two levels: *Relaxed* plays by rules of thumb, *Sharp* plays the unseen cards through
 many times before it moves. Both see only what a person in their seat would be sent.
-German and English can be switched at any time.
+German and English can be switched at any time. Background music in four styles can be switched on at the
+table; the browser makes it up as it plays, so there are no sound files.
 
 The rules in full, including the points where groups differ: [GAME_LOGIC.md](GAME_LOGIC.md).
 
@@ -27,8 +28,8 @@ npm start            # http://localhost:8080
 ```
 
 On startup the server prints its addresses on your network; friends on the same network open that
-address. To play together, choose "Set up a table", then "Open a table for friends", and send the
-invite link. Empty seats can be filled with bots.
+address. "Play" opens a table with bots already seated: deal at once, or send the invite link first.
+Whoever joins takes over a bot's seat.
 
 After a new build, restart the server: it reads the list of files once at startup.
 
@@ -80,5 +81,6 @@ npx tsx scripts/arena.ts skat 100    # Sharp against Relaxed
 
 - `src/core`: cards, random numbers, trick rules and the `GameModule` interface every game implements
 - `src/games/<game>`: rules, engine, view, bots and tests; no UI, no network
+- `src/audio`: sound effects and music (`compose.ts` writes the notes, `music.ts` plays them)
 - `src/ui`: shared screens and table; what differs per game is in `src/ui/games`
 - `src/network`, `server/src`: protocol, rooms, reconnects and bot timing; contains no game rules

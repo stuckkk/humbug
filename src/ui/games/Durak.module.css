@@ -132,3 +132,14 @@
     bottom: 4px;
   }
 }
+
+/* The one button that shouts. */
+.humbug {
+  background: var(--spot);
+  border-color: var(--spot);
+  color: var(--ink);
+}
+
+.humbug[aria-pressed='true'] {
+  background: var(--paper);
+}

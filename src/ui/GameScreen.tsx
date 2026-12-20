@@ -10,11 +10,13 @@ import { DurakTable } from './games/DurakTable'
 import { RoundResult } from './games/Results'
 import { dokoGameName, skatGameName } from './games/names'
 import { SkatTable } from './games/SkatTable'
+import { MusicButton } from './MusicButton'
 import { RulesText, SettingsForm } from './Sheets'
 import { useCues, useLinger } from './table/hooks'
 import { ScoreSheet } from './table/Scores'
 import type { TableContext } from './table/Table'
 import { isOver } from './table/turns'
+import { cx } from './util'
 
 type Sheet = 'scores' | 'rules' | 'settings' | 'leave'
 
@@ -148,6 +150,7 @@ export function GameScreen({ session }: { session: Session }) {
           {bock > 0 && <span className={styles.bock}>{t('table.bock', { count: bock })}</span>}
         </p>
         <nav>
+          <MusicButton />
           {tools.map(s => (
             <button key={s} type="button" className="btn btn-bare btn-small" onClick={() => setSheet(s)}>
               {t(`table.${s}`)}
@@ -161,8 +164,8 @@ export function GameScreen({ session }: { session: Session }) {
       {view.game === 'durak' && <DurakTable view={view} ctx={ctx} />}
 
       {notice && notice.n > hidden && (
-        <p className={styles.notice} role="status">
-          {t(`notice.${notice.code}`, { name: notice.seat === null ? '' : name(notice.seat) })}
+        <p className={cx(styles.notice, notice.code.startsWith('bluff') && styles.above)} role="status">
+          {t(`notice.${notice.code}`, { name: notice.seat === null ? '' : name(notice.seat), other: notice.other === undefined ? '' : name(notice.other) })}
         </p>
       )}
       {showSummary && <Summary view={view} session={session} name={name} onLook={() => setLooking(view.round)} />}

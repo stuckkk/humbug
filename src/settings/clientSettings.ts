@@ -1,10 +1,18 @@
 import { useSyncExternalStore } from 'react'
 
+export const MUSIC_STYLES = ['calm', 'lounge', 'tavern', 'suspense'] as const
+export type MusicStyle = (typeof MUSIC_STYLES)[number]
+export const MUSIC_VOLUMES = ['low', 'medium', 'high'] as const
+
 /** Per-browser preferences (nothing here is sent to the server). */
 export interface ClientSettings {
   /** 'system' follows prefers-reduced-motion. */
   motion: 'system' | 'on' | 'off'
   sound: boolean
+  /** Background music at the table. */
+  music: boolean
+  musicStyle: MusicStyle
+  musicVolume: (typeof MUSIC_VOLUMES)[number]
   /** Vibrate on phones when it becomes your move. */
   vibrate: boolean
   /** Tap to raise a card, tap again to play it. Off: a single tap plays. */
@@ -24,9 +32,13 @@ export function parseSettings(raw: string | null, touch = false): ClientSettings
     // Unreadable: start over with the defaults.
   }
   const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback)
+  const oneOf = <T,>(v: unknown, all: readonly T[], fallback: T): T => (all.includes(v as T) ? (v as T) : fallback)
   return {
     motion: s.motion === 'on' || s.motion === 'off' ? s.motion : 'system',
     sound: bool(s.sound, true),
+    music: bool(s.music, false),
+    musicStyle: oneOf(s.musicStyle, MUSIC_STYLES, 'calm'),
+    musicVolume: oneOf(s.musicVolume, MUSIC_VOLUMES, 'medium'),
     vibrate: bool(s.vibrate, true),
     confirmPlay: bool(s.confirmPlay, touch),
   }
@@ -62,12 +74,13 @@ export function updateSettings(patch: Partial<ClientSettings>): void {
   listeners.forEach(l => l())
 }
 
-export function useSettings(): ClientSettings {
-  return useSyncExternalStore(l => {
-    listeners.add(l)
-    return () => listeners.delete(l)
-  }, getSettings)
+/** Calls `listener` after every change; returns how to stop that. */
+export function onSettingsChange(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
 }
+
+export const useSettings = (): ClientSettings => useSyncExternalStore(onSettingsChange, getSettings)
 
 /** Whether animations should run (setting, or the system preference). */
 export function motionEnabled(): boolean {

@@ -1,20 +1,8 @@
 import { getSettings } from '../settings/clientSettings'
+import { audioContext } from './context'
 
 /** Small synthesised cues (no sound files): wood and paper, like cards on a table. */
-export type Cue = 'card' | 'trick' | 'turn' | 'round' | 'win'
-
-let ctx: AudioContext | null = null
-
-function audio(): AudioContext | null {
-  if (!getSettings().sound) return null
-  try {
-    ctx ??= new AudioContext()
-    if (ctx.state === 'suspended') void ctx.resume()
-    return ctx
-  } catch {
-    return null
-  }
-}
+export type Cue = 'card' | 'trick' | 'turn' | 'call' | 'round' | 'win'
 
 /** A knock: a short burst of filtered noise. */
 function knock(ac: AudioContext, freq: number, start: number, length: number, gain: number): void {
@@ -50,7 +38,7 @@ function bar(ac: AudioContext, freq: number, start: number, length: number, gain
 }
 
 export function play(cue: Cue): void {
-  const ac = audio()
+  const ac = getSettings().sound ? audioContext() : null
   if (!ac) return
   switch (cue) {
     case 'card':
@@ -63,6 +51,11 @@ export function play(cue: Cue): void {
     case 'turn':
       bar(ac, 392, 0, 0.35, 0.09)
       bar(ac, 523.3, 0.11, 0.45, 0.08)
+      break
+    case 'call':
+      knock(ac, 300, 0, 0.14, 0.7)
+      bar(ac, 311.1, 0.06, 0.3, 0.09)
+      bar(ac, 233.1, 0.2, 0.5, 0.09)
       break
     case 'round':
       ;[392, 493.9, 587.3].forEach((f, i) => bar(ac, f, i * 0.1, 0.6, 0.07))

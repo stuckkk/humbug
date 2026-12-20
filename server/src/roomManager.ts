@@ -184,6 +184,21 @@ export class RoomManager {
     this.addMember(room, free[randomInt(free.length)], level)
   }
 
+  private fillWithBots(room: Room, seats: number, level: BotLevel): void {
+    while (room.members.length < seats) this.addBot(room, level)
+  }
+
+  /** A seat for someone joining: a bot's once there are enough players, so the table keeps its size. */
+  private seatGuest(room: Room, name: string): Member | null {
+    const game = gameOf(room.gameId)
+    const bot = room.members.length >= game.minSeats ? room.members.findLastIndex(m => m.bot) : -1
+    if (bot < 0) return room.members.length < game.maxSeats ? this.addMember(room, name, null) : null
+    room.members.splice(bot, 1)
+    const member = this.addMember(room, name, null)
+    room.members.splice(bot, 0, room.members.pop()!)
+    return member
+  }
+
   private start(room: Room): void {
     // Random seating.
     for (let i = room.members.length - 1; i > 0; i--) {
@@ -233,22 +248,20 @@ export class RoomManager {
         this.rooms.set(room.id, room)
         const member = this.addMember(room, cleanName(msg.name), null)
         room.hostId = member.id
-        if (msg.solo) {
+        if (msg.bots) {
           const game = gameOf(msg.game)
-          const seats = Math.min(game.maxSeats, Math.max(game.minSeats, msg.solo.seats))
-          while (room.members.length < seats) this.addBot(room, msg.solo.level)
-          this.start(room)
+          this.fillWithBots(room, Math.min(game.maxSeats, Math.max(game.minSeats, msg.bots.seats)), msg.bots.level)
+          room.options = game.normalizeOptions(msg.options ?? {}, room.members.length)
         }
         this.attach(room, member, socket, conn, msg.tabId)
-        this.broadcast(room)
-        return this.scheduleBots(room)
+        return this.broadcast(room)
       }
       case 'join': {
         const room = this.rooms.get(msg.roomId.toUpperCase().trim())
         if (!room) return fail('NO_SUCH_ROOM')
         if (room.state) return fail('GAME_STARTED')
-        if (room.members.length >= gameOf(room.gameId).maxSeats) return fail('ROOM_FULL')
-        const member = this.addMember(room, cleanName(msg.name), null)
+        const member = this.seatGuest(room, cleanName(msg.name))
+        if (!member) return fail('ROOM_FULL')
         this.attach(room, member, socket, conn, msg.tabId)
         room.lastActivity = Date.now()
         return this.broadcast(room)
@@ -287,7 +300,9 @@ export class RoomManager {
           room.members.splice(bot, 1)
         }
         room.gameId = msg.game
-        room.options = game.normalizeOptions({})
+        const bots = room.members.filter(m => m.bot)
+        if (bots.length) this.fillWithBots(room, game.minSeats, bots[bots.length - 1].bot!)
+        room.options = game.normalizeOptions(msg.options ?? {}, room.members.length)
         return this.broadcast(room)
       }
       case 'setOptions': {

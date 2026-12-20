@@ -1,6 +1,6 @@
 import type { GameId } from '../core/ids'
 import { DDV_OPTIONS, DEFAULT_OPTIONS as DOKO } from '../games/doppelkopf/rules'
-import { DEFAULT_OPTIONS as DURAK } from '../games/durak/rules'
+import { BLUFF_OPTIONS, DEFAULT_OPTIONS as DURAK } from '../games/durak/rules'
 import { DEFAULT_OPTIONS as SKAT, PUB_OPTIONS } from '../games/skat/rules'
 
 export type RawOptions = Record<string, unknown>
@@ -38,6 +38,7 @@ export const FIELDS: Record<GameId, Field[]> = {
     { key: 'deck', choices: [24, 36, 52] },
     { key: 'passing' },
     { key: 'neighbours' },
+    { key: 'bluffing' },
     { key: 'firstFive' },
     { key: 'durakDefends' },
   ],
@@ -55,6 +56,7 @@ export const PRESETS: Record<GameId, { id: string; options: RawOptions }[]> = {
   durak: [
     { id: 'throwIn', options: { ...DURAK } },
     { id: 'passing', options: { ...DURAK, passing: true } },
+    { id: 'humbug', options: { ...BLUFF_OPTIONS } },
   ],
 }
 

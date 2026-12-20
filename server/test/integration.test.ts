@@ -112,9 +112,13 @@ describe('game server', () => {
     ['skat', 3, { rounds: 3 }],
     ['skat', 4, { rounds: 4, ramsch: true, passSkat: true, kontra: true }],
     ['durak', 5, { rounds: 2, passing: true }],
+    ['durak', 4, { rounds: 2, bluffing: true, neighbours: true }],
   ] as const)('plays a whole %s session alone against %i seats of bots', async (game, seats, options) => {
     const c = await connect()
-    c.send({ type: 'create', name: 'Ada', game, options, solo: { level: 'relaxed', seats } })
+    c.send({ type: 'create', name: 'Ada', game, options, bots: { level: 'relaxed', seats } })
+    await c.until(() => !!c.room, 'table')
+    expect(c.room!.started).toBe(false)
+    c.send({ type: 'start' })
     await c.until(() => !!c.view, 'game')
     expect(c.room).toMatchObject({ started: true, game })
     expect(c.room!.seats).toHaveLength(seats)
@@ -123,7 +127,7 @@ describe('game server', () => {
     expect(c.view!.history).toHaveLength(options.rounds)
     // Where several may act at once, an answer to a slightly older view can come too late. In Durak
     // it can even name a card whose play was still on its way.
-    const races = game === 'durak' ? ['NOT_NOW', 'CANNOT_ADD', 'NO_SUCH_CARD'] : ['NOT_NOW']
+    const races = game === 'durak' ? ['NOT_NOW', 'CANNOT_ADD', 'CANNOT_CALL', 'CANNOT_BEAT', 'NOT_YOUR_TURN', 'NO_SUCH_CARD'] : ['NOT_NOW']
     expect(c.errors.filter(e => !races.includes(e))).toEqual([])
     c.send({ type: 'newGame' })
     await c.until(() => c.view === null, 'lobby')
@@ -161,8 +165,27 @@ describe('game server', () => {
     ben.send({ type: 'start' })
     await ben.until(() => ben.errors.length > 0, 'refusal')
     expect(ben.errors).toEqual(['HOST_ONLY'])
-    const full = await join(ada.roomId, 'Cem')
-    expect(full.errors).toEqual(['ROOM_FULL'])
+  })
+
+  it('gives friends the seats of bots, and is full once only people sit there', async () => {
+    const ada = await connect()
+    ada.send({ type: 'create', name: 'Ada', game: 'skat', bots: { level: 'sharp', seats: 4 } })
+    await ada.until(() => ada.room?.seats.length === 4, 'table')
+    for (const name of ['Ben', 'Cem', 'Dua']) {
+      const c = await join(ada.roomId, name)
+      expect(c.room!.seats).toHaveLength(4)
+      expect(c.room!.seats.map(s => s.name)).toContain(name)
+    }
+    const late = await join(ada.roomId, 'Eva')
+    expect(late.errors).toEqual(['ROOM_FULL'])
+  })
+
+  it('brings options along and fills up with bots when the game changes', async () => {
+    const ada = await lobby('skat', 2)
+    ada.send({ type: 'setGame', game: 'doppelkopf', options: { rounds: 4, pigs: false } })
+    await ada.until(() => ada.room!.game === 'doppelkopf', 'doppelkopf')
+    expect(ada.room!.seats).toHaveLength(4)
+    expect(ada.room!.options).toMatchObject({ rounds: 4, pigs: false })
   })
 
   it('needs enough players to start', async () => {
@@ -231,9 +254,10 @@ describe('game server', () => {
   it('shrugs off nonsense', async () => {
     const c = await connect()
     c.socket.send('not json')
-    for (const m of [{ type: 'create', name: 'x', game: 'poker' }, { type: 'create', name: 'x', game: 'skat', solo: { level: 'god', seats: 3 } }, { type: 'action', action: 7 }, { type: 'start' }, []]) c.socket.send(JSON.stringify(m))
+    for (const m of [{ type: 'create', name: 'x', game: 'poker' }, { type: 'create', name: 'x', game: 'skat', bots: { level: 'god', seats: 3 } }, { type: 'action', action: 7 }, { type: 'start' }, []]) c.socket.send(JSON.stringify(m))
     await c.until(() => c.errors.length === 6, 'answers')
-    c.send({ type: 'create', name: '', game: 'skat', options: { rounds: 'many', ramsch: 1 }, solo: { level: 'relaxed', seats: 99 } })
+    c.send({ type: 'create', name: '', game: 'skat', options: { rounds: 'many', ramsch: 1 }, bots: { level: 'relaxed', seats: 99 } })
+    c.send({ type: 'start' })
     await c.until(() => !!c.view, 'game')
     expect(c.room!.seats).toHaveLength(4)
     expect(c.room!.options).toMatchObject({ rounds: 9, ramsch: false })

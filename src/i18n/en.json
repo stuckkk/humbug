@@ -16,21 +16,17 @@
     "namePlaceholder": "Name at the table",
     "code": "Table code",
     "join": "Join",
-    "playBots": "Play against bots",
-    "setup": "Set up a table",
     "about": {
       "doppelkopf": "Four players, two against two. Who plays with whom only shows during the game.",
       "skat": "Three or four players. The highest bidder plays alone against the others.",
       "durak": "Two to six players. Attack, beat, pick up. The last one holding cards loses."
     },
     "inviteTitle": "You are invited",
-    "nameFirst": "Enter your name first."
+    "play": "Play",
+    "nameTitle": "What is your name?"
   },
   "setup": {
-    "title": "Set up {{game}}",
-    "seats": "Seats at the table",
     "botLevel": "Bot strength",
-    "openTable": "Open a table for friends",
     "preset": "Rule set",
     "custom": "Own rules"
   },
@@ -44,7 +40,8 @@
     "isko": "Official (ISkO)",
     "pub": "Pub rules",
     "throwIn": "Throw-in (Podkidnoy)",
-    "passing": "Passing (Perevodnoy)"
+    "passing": "Passing (Perevodnoy)",
+    "humbug": "Humbug (bluffing)"
   },
   "lobby": {
     "code": "Table code",
@@ -56,14 +53,18 @@
     "bot": "Bot",
     "addBot": "Add a bot",
     "remove": "Remove {{name}}",
-    "free": "Free seat",
     "start": "Deal the cards",
     "needMore_one": "{{count}} more player needed",
     "needMore_other": "{{count}} more players needed",
     "waitHost": "{{name}} starts the game",
     "leave": "Leave table",
     "rules": "Rules at this table",
-    "offline": "not connected"
+    "offline": "not connected",
+    "free_one": "{{count}} free seat",
+    "free_other": "{{count}} free seats",
+    "invite": "Play with friends",
+    "inviteBots": "Send them the link. Whoever joins takes over a bot's seat.",
+    "inviteHint": "Send them the link or tell them the code."
   },
   "options": {
     "doppelkopf": {
@@ -150,6 +151,10 @@
       "neighbours": {
         "label": "Only neighbours throw in",
         "hint": "Otherwise everyone may"
+      },
+      "bluffing": {
+        "label": "Bluffing allowed",
+        "hint": "Attackers may add cards that do not fit. Whoever notices calls Humbug!"
       },
       "firstFive": {
         "label": "First attack of five cards at most",
@@ -408,13 +413,22 @@
       "draw": "A draw, nobody is the Durak"
     },
     "times_one": "Durak {{count}} time",
-    "times_other": "Durak {{count}} times"
+    "times_other": "Durak {{count}} times",
+    "call": "Humbug!",
+    "callTarget": "Which card is a bluff?",
+    "caught": "caught",
+    "tapBluff": "That is not allowed. Tap again to bluff.",
+    "addBluff": "None of your cards fit. Do you want to bluff?",
+    "addedTaking": "Something was added. Do you accept it?",
+    "accept": "Accept"
   },
   "notice": {
     "nines": "{{name}} has five nines. The cards are dealt again.",
     "poverty": "Nobody takes the poverty of {{name}}. The cards are dealt again.",
     "allPassed": "Everyone passed. The next player deals.",
-    "ramsch": "Everyone passed. This round is Ramsch."
+    "ramsch": "Everyone passed. This round is Ramsch.",
+    "bluffCaught": "Humbug! {{other}} caught {{name}} bluffing.",
+    "bluffWrong": "No humbug: {{other}}'s card was allowed. {{name}} cannot call again in this attack."
   },
   "summary": {
     "next": "Next round",
@@ -436,6 +450,21 @@
   },
   "settings": {
     "title": "Settings",
+    "music": "Music",
+    "musicHint": "At the table, before and during the game",
+    "musicStyle": "Music style",
+    "musicStyles": {
+      "calm": "Calm",
+      "lounge": "Lounge",
+      "tavern": "Tavern",
+      "suspense": "Suspense"
+    },
+    "musicVolume": "Music volume",
+    "musicVolumes": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
     "sound": "Sounds",
     "vibrate": "Vibrate when it is your turn",
     "confirmPlay": "Play cards on the second tap",
@@ -520,6 +549,10 @@
       {
         "h": "Passing",
         "p": "Only if the rule is on: while nothing has been beaten yet, you add a card of the same rank and send the attack on."
+      },
+      {
+        "h": "Bluffing",
+        "p": "Only if the rule is on: when attacking you may also add cards that are not allowed. As long as such a card has not been beaten, anyone else can call \"Humbug!\". If they are right, it goes back to your hand and you cannot bluff again until the next deal. Whoever calls wrongly cannot call again in this attack."
       }
     ]
   },
@@ -548,6 +581,7 @@
     "NO_JACKS": "You may not put jacks away.",
     "CANNOT_ADD": "This card does not fit.",
     "CANNOT_BEAT": "This card does not beat it.",
-    "CANNOT_PASS_ON": "You cannot pass on here."
+    "CANNOT_PASS_ON": "You cannot pass on here.",
+    "CANNOT_CALL": "You can no longer call this card."
   }
 }

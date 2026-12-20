@@ -111,7 +111,8 @@ function imagine(view: DurakView, random: () => number): DurakState | null {
   const dealt = dealUnseen(durakDeck(view.options.deck).filter(c => !seen.has(c.id)), slots, random)
   if (!dealt) return null
   return {
-    options: view.options,
+    // Played on without bluffs; otherwise everyone could always add something.
+    options: { ...view.options, bluffing: false },
     round: 1,
     totalRounds: 1,
     phase: 'playing',
@@ -135,6 +136,9 @@ function imagine(view: DurakView, random: () => number): DurakState | null {
     lastBout: null,
     bouts: 0,
     notice: null,
+    bluffs: [],
+    caught: [],
+    wrongCall: [],
     history: [],
     rng: 0,
   }
@@ -189,10 +193,48 @@ function candidates(view: DurakView): DurakAction[] {
   return out
 }
 
+/** How often a bot notices a card that does not belong there, and how often it tries one itself. */
+const NOTICES: Record<BotLevel, number> = { relaxed: 0.45, sharp: 0.85 }
+const BLUFFS: Record<BotLevel, number> = { relaxed: 0.06, sharp: 0.12 }
+
+/** Cards on the table that look like bluffs: nothing else there has their rank, or no neighbour played them. */
+function suspicious(view: DurakView): string[] {
+  const { table, defender, options, out, handCounts } = view
+  const beside = (step: number) => {
+    let s = defender
+    do s = (s + step + handCounts.length) % handCounts.length
+    while (out.includes(s))
+    return s
+  }
+  // After passing on, the neighbours are no longer those of the moment the card was played.
+  const neighbours = options.neighbours && !options.passing ? [beside(1), beside(-1)] : null
+  return table.flatMap(p => {
+    if (!view.canCall.includes(p.attack.id)) return []
+    const ranked = table.some(o => (o !== p && o.attack.rank === p.attack.rank) || o.defense?.rank === p.attack.rank)
+    return !ranked || (neighbours && !neighbours.includes(p.by)) ? [p.attack.id] : []
+  })
+}
+
+/** Instead of adding nothing, a bot now and then slips in its weakest card; more often once the stock is gone. */
+function maybeBluff(view: DurakView, level: BotLevel, random: () => number): DurakAction | null {
+  const cards = view.hand.filter(c => c.suit !== view.trump && view.canBluff.includes(c.id))
+  if (!cards.length || random() >= BLUFFS[level] * (view.stockCount === 0 ? 2 : 1)) return null
+  return { type: 'attack', card: cards.reduce((a, c) => (rankValue(c) < rankValue(a) ? c : a)).id }
+}
+
 export function chooseBotAction(view: DurakView, level: BotLevel, random: () => number): DurakAction | null {
   if (view.phase === 'roundEnd') return view.ready[view.seat] ? null : { type: 'ready' }
   if (view.phase === 'gameOver') return null
   if (!view.canTake && !view.canDone && !(view.table.length === 0 && view.attacker === view.seat)) return null
+  const bluffs = suspicious(view)
+  if (bluffs.length && random() < NOTICES[level]) return { type: 'call', card: bluffs[0] }
+  // Picking up, and nothing to call.
+  if (view.canDone && view.seat === view.defender) return { type: 'done' }
+  const move = chooseMove(view, level, random)
+  return (move?.type === 'done' && maybeBluff(view, level, random)) || move
+}
+
+function chooseMove(view: DurakView, level: BotLevel, random: () => number): DurakAction | null {
   const quick = quickMove(fromView(view))
   if (level === 'relaxed') return quick
   const options = candidates(view)

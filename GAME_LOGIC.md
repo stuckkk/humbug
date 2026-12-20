@@ -169,15 +169,31 @@ attacks first; the seat to their left defends.
 Once the stock is empty, whoever has no cards left is out. The last one holding cards is the Durak
 and gets −1. If the last cards go at the same time, nobody is the Durak.
 
-### 4.4 Options
+### 4.4 Bluffing (option)
+- Whoever may add cards may also add one that is not allowed: its rank is not on the table, or only
+  neighbours may add and they are not one. The limit on attack cards still holds. The first card of
+  an attack and a card that passes it on are always allowed, so they are never bluffs.
+- Everyone else still in the game may call "Humbug!" on an added card while it lies there unbeaten.
+  What counts is whether it was allowed at the moment it was played.
+- **Caught:** the card goes back to the player's hand, and they cannot bluff again until the next
+  deal. Cards that others added because of it stay.
+- **Wrong call:** the caller may not call again during this attack.
+- Once a card is beaten, or the attack ends, it can no longer be called.
+- Nobody is told that a card is a bluff. Everyone who could still bluff is asked before an attack
+  ends, and a defender who picks up is asked again about each card added after that.
+
+### 4.5 Options
 | Option | Default | Effect |
 |---|---|---|
 | `passing` (Perevodnoy) | off | While nothing has been beaten yet, the defender may add a card of the same rank and pass the whole attack on to the next player, if that player holds enough cards |
 | `neighbours` | off | Only the two players next to the defender may add cards |
 | `deck` | 36 | 24 (9 to A, up to four seats), 36 or 52 |
 | `firstFive` | off | At most five attack cards until the first bout was beaten |
+| `bluffing` | off | see 4.4 |
 | `durakDefends` | off | The Durak defends first in the next round; otherwise the lowest trump attacks again |
 | `rounds` | 5 | 1 to 30 |
+
+Preset "Humbug (bluffing)": the defaults with bluffing on.
 
 ## 5. Choices to confirm
 Points where groups differ. They work as described above and are easy to change.
@@ -193,5 +209,8 @@ Points where groups differ. They work as described above and are easy to change.
 6. **Ramsch:** the skat goes to the last trick, and tied losers all lose.
 7. **Skat redeal:** the deal moves on when everyone passes, and the round is not counted.
 8. **Durak throw-ins** are first come, first served; the attacker has no priority.
-9. **Memory:** the app shows only the last trick, but the data sent to a browser includes all cards
+9. **Bluffing in Durak:** decided are who may call and that only the card goes back. Still to confirm:
+   the ban on bluffing lasts until the next deal, a wrong caller is out for this attack only, and the
+   defender cannot bluff.
+10. **Memory:** the app shows only the last trick, but the data sent to a browser includes all cards
    already played face up, because bots use the same data.
