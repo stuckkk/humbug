@@ -1,4 +1,4 @@
-# Stich: notes for working on this project
+# Humbug: notes for working on this project
 
 - `GAME_LOGIC.md` is the source of truth for the rules. Change it first, then engine and tests;
   section 5 lists choices that are the owner's to make.

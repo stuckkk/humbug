@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next'
 import de from './de.json'
 import en from './en.json'
 
-const STORAGE_KEY = 'stich-language'
+const STORAGE_KEY = 'humbug-language'
 
 function storedLanguage(): string | null {
   try {

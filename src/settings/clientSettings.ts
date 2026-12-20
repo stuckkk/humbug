@@ -11,7 +11,7 @@ export interface ClientSettings {
   confirmPlay: boolean
 }
 
-const STORAGE_KEY = 'stich-settings'
+const STORAGE_KEY = 'humbug-settings'
 
 /** On touch screens a slip of the finger is easy, so cards are confirmed there unless turned off. */
 const isTouch = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches

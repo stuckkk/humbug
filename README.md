@@ -1,8 +1,8 @@
-# Stich
+# Humbug
 
 Doppelkopf, Skat and Durak in the browser, against bots or with friends on a server you host.
-"Stich" is German for both a card trick and an engraving, so the whole app looks like a print
-workshop: original woodcut cards, one ink per game, and tricks that leave their imprint on the table.
+The whole app looks like a print workshop: original woodcut cards, one ink per game, and tricks that
+leave their imprint on the table.
 
 | Game | Players | Starts with | Switches |
 |---|---|---|---|

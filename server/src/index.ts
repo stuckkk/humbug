@@ -31,7 +31,7 @@ if (SNAPSHOT_FILE && existsSync(SNAPSHOT_FILE)) {
 }
 
 server.http.listen(PORT, () => {
-  console.log(`Stich listening on http://localhost:${PORT}`)
+  console.log(`Humbug listening on http://localhost:${PORT}`)
   for (const list of Object.values(networkInterfaces())) {
     for (const net of list ?? []) {
       if (net.family === 'IPv4' && !net.internal) console.log(`  on your network: http://${net.address}:${PORT}`)

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AnyView } from '../games/registry'
 import type { ClientMessage, RoomInfo, ServerError, ServerMessage } from './protocol'
 
-const STORAGE_KEY = 'stich-session'
+const STORAGE_KEY = 'humbug-session'
 
 interface Stored {
   roomId: string

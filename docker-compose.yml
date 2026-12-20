@@ -1,7 +1,7 @@
 services:
-  stich:
+  humbug:
     build: .
-    image: stich
+    image: humbug
     ports:
       - "8080:8080"
     environment:
@@ -10,9 +10,9 @@ services:
       # Set to 1 when running behind a reverse proxy (uses X-Forwarded-For for rate limits).
       TRUST_PROXY: "0"
     volumes:
-      - stich-data:/data
+      - humbug-data:/data
     restart: unless-stopped
     stop_grace_period: 10s
 
 volumes:
-  stich-data:
+  humbug-data:

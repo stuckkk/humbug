@@ -22,14 +22,14 @@ interface Setup {
 /** The last setup used for a game, checked against what is possible. */
 function loadSetup(game: GameId): Setup {
   const g = gameOf(game)
-  const s = readStored<Partial<Setup>>(`stich-setup-${game}`, {})
+  const s = readStored<Partial<Setup>>(`humbug-setup-${game}`, {})
   const seats = Math.min(g.maxSeats, Math.max(g.minSeats, Number.isInteger(s.seats) ? s.seats! : g.defaultSeats))
   return { options: g.normalizeOptions(s.options ?? {}, seats) as RawOptions, level: s.level === 'sharp' ? 'sharp' : 'relaxed', seats }
 }
 
 export function Home({ session }: { session: Session }) {
   const { t } = useTranslation()
-  const [name, setName] = useState(() => readStored('stich-name', ''))
+  const [name, setName] = useState(() => readStored('humbug-name', ''))
   const [code, setCode] = useState(roomFromUrl)
   const invited = !!roomFromUrl()
   const [inviteOpen, setInviteOpen] = useState(invited)
@@ -52,7 +52,7 @@ export function Home({ session }: { session: Session }) {
 
   const ready = (): boolean => {
     if (name.trim()) {
-      writeStored('stich-name', name.trim())
+      writeStored('humbug-name', name.trim())
       return true
     }
     setNameMissing(true)
@@ -66,7 +66,7 @@ export function Home({ session }: { session: Session }) {
   }
   const create = (game: GameId, s: Setup, solo: boolean) => {
     if (!ready()) return
-    writeStored(`stich-setup-${game}`, s)
+    writeStored(`humbug-setup-${game}`, s)
     session.send({ type: 'create', name, game, options: s.options, solo: solo ? { level: s.level, seats: s.seats } : undefined })
   }
   const join = (e: React.FormEvent) => {
