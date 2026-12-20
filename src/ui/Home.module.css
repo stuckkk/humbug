@@ -72,6 +72,14 @@
   .poster:focus-within {
     flex-grow: 1.18;
   }
+
+  .poster:hover .arrow {
+    transform: translateX(6px);
+  }
+}
+
+.poster:active {
+  filter: brightness(0.9);
 }
 
 .art {
@@ -81,8 +89,8 @@
   display: block;
 }
 
+/* Not positioned: the play button stretches over the whole poster, not just the caption. */
 .caption {
-  position: relative;
   padding: 22px clamp(18px, 2.4vw, 36px) 30px;
   background: var(--deep);
 }
@@ -100,11 +108,37 @@
   color: var(--on-block-2);
 }
 
+/* Only a cue to look at; its ::after makes the whole poster the button. */
 .play {
-  min-width: 10rem;
-  min-height: 48px;
   margin-top: 14px;
-  font-size: 1.1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--spot);
+  font-size: 1.15rem;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.play::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.play:focus-visible {
+  outline: none;
+}
+
+.play:focus-visible::after {
+  outline: 3px solid var(--spot);
+  outline-offset: -8px;
+}
+
+.arrow {
+  display: inline-block;
+  margin-left: 0.4em;
+  transition: transform 0.2s;
 }
 
 .ask {

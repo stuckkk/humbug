@@ -79,9 +79,12 @@ export function Home({ session }: { session: Session }) {
             <PosterArt game={game} className={styles.art} />
             <div className={styles.caption}>
               <h2 id={`poster-${game}`}>{t(`games.${game}`)}</h2>
-              <p>{t(`home.about.${game}`)}</p>
-              <button type="button" className={`btn btn-main ${styles.play}`} aria-describedby={`poster-${game}`} onClick={() => go(game)}>
+              <p id={`about-${game}`}>{t(`home.about.${game}`)}</p>
+              <button type="button" id={`play-${game}`} className={styles.play} aria-labelledby={`play-${game} poster-${game}`} aria-describedby={`about-${game}`} onClick={() => go(game)}>
                 {t('home.play')}
+                <span className={styles.arrow} aria-hidden>
+                  →
+                </span>
               </button>
             </div>
           </section>
