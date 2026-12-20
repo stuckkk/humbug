@@ -2,8 +2,9 @@ import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Card } from '../../core/cards'
-import { dokoRules, isClubQueen, isSolo } from '../../games/doppelkopf/rules'
+import { dokoRules, isClubQueen, isFox, isSolo } from '../../games/doppelkopf/rules'
 import type { DokoAction, DokoView, Level, Party, Reservation, Solo } from '../../games/doppelkopf/types'
+import { Callout, type Call } from '../table/Callout'
 import { Hand } from '../table/Hand'
 import { usePlay } from '../table/hooks'
 import { sortHand } from '../table/sort'
@@ -49,20 +50,30 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
     setSolo(null)
   }
 
+  // The holder knows about the pigs from the start; they are public once the first one lies on the table.
+  const played = [...view.tricks.flatMap(x => x.plays), ...view.trick].map(p => p.card)
+  const pigsOut = view.pigs !== null && played.some(isFox)
+  const superPigsOut = view.superPigs !== null && played.some(c => c.suit === 'diamonds' && c.rank === '9')
+  const calls: Call[] = [
+    ...view.announcements.map(a => ({ key: `${view.round}/${a.party}${a.level}`, name: ctx.name(a.seat), text: levelName(t, a.party, a.level) })),
+    ...(pigsOut ? [{ key: `${view.round}/pigs`, name: ctx.name(view.pigs!), text: t('doko.pigs') }] : []),
+    ...(superPigsOut ? [{ key: `${view.round}/superPigs`, name: ctx.name(view.superPigs!), text: t('doko.superPigs') }] : []),
+  ]
+
   const badges = (seat: number): Badge[] => {
     const out: Badge[] = []
     const said = view.announcements.filter(a => a.seat === seat)
     const party = seat === me ? view.myParty : view.parties[seat]
-    if (party) out.push({ text: t(`doko.${party}`), loud: said.length > 0 })
+    if (party) out.push({ text: t(`doko.${party}`), called: said.length > 0 })
     const top = Math.max(0, ...said.map(a => a.level))
-    if (top >= 2) out.push({ text: t(`doko.levels.${top}`), loud: true })
+    if (top >= 2) out.push({ text: t(`doko.levels.${top}`), called: true })
     if (view.phase !== 'reservations') {
       if (view.soloist === seat && isSolo(view.kind)) out.push({ text: t('doko.soloist') })
       if (view.wedding?.seat === seat) out.push({ text: t('doko.bride') })
       if (view.poverty?.poor === seat) out.push({ text: t('doko.poor') })
     }
-    if (view.pigs === seat) out.push({ text: t('doko.pigs') })
-    if (view.superPigs === seat) out.push({ text: t('doko.superPigs') })
+    if (view.pigs === seat) out.push({ text: t('doko.pigs'), called: pigsOut })
+    if (view.superPigs === seat) out.push({ text: t('doko.superPigs'), called: superPigsOut })
     if (view.dealer === seat) out.push({ text: t('table.dealer') })
     return out
   }
@@ -213,6 +224,7 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
       hand={<Hand cards={cards} label={t('table.yourHand')} usable={usable} raised={giving ? chosen : raised} isTrump={isTrump} onCard={onCard} />}
     >
       <Trick me={me} seats={4} trick={view.trick} tricks={view.tricks} lingering={ctx.lingering} />
+      <Callout calls={calls} />
     </Table>
   )
 }

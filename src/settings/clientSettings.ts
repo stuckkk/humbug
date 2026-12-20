@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react'
 
-export const MUSIC_STYLES = ['calm', 'lounge', 'tavern', 'suspense'] as const
+export const MUSIC_STYLES = ['calm', 'jazz', 'bossa', 'swing', 'lofi', 'noir'] as const
 export type MusicStyle = (typeof MUSIC_STYLES)[number]
+/** Styles of the first version and what took their place. */
+const FORMER_STYLES: Record<string, MusicStyle> = { lounge: 'jazz', tavern: 'swing', suspense: 'noir' }
 export const MUSIC_VOLUMES = ['low', 'medium', 'high'] as const
 
 /** Per-browser preferences (nothing here is sent to the server). */
@@ -37,7 +39,7 @@ export function parseSettings(raw: string | null, touch = false): ClientSettings
     motion: s.motion === 'on' || s.motion === 'off' ? s.motion : 'system',
     sound: bool(s.sound, true),
     music: bool(s.music, false),
-    musicStyle: oneOf(s.musicStyle, MUSIC_STYLES, 'calm'),
+    musicStyle: oneOf(FORMER_STYLES[String(s.musicStyle)] ?? s.musicStyle, MUSIC_STYLES, 'calm'),
     musicVolume: oneOf(s.musicVolume, MUSIC_VOLUMES, 'medium'),
     vibrate: bool(s.vibrate, true),
     confirmPlay: bool(s.confirmPlay, touch),

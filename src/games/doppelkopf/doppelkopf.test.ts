@@ -196,6 +196,26 @@ describe('announcements', () => {
   })
 })
 
+describe('special points', () => {
+  /** Eleven tricks are already taken; seat 1 (Kontra) still holds ♣J, seat 2 (Re) the second ♣Q. */
+  function lastTrick(o: Partial<DokoOptions> = {}): DokoState {
+    let s = healthy(setup(['CQ-1 D9-1', 'CJ-1', 'CQ-2', 'D9-2'], o))
+    const last = cards('D9-1 CJ-1 CQ-2 D9-2')
+    const rest = dokoDeck(s.options).filter(c => !last.some(l => l.id === c.id))
+    s.hands = last.map(c => [c])
+    s.tricks = Array.from({ length: 11 }, (_, i) => {
+      const plays = rest.slice(i * 4, i * 4 + 4).map((card, seat) => ({ seat, card }))
+      return { plays, winner: 0, points: sumPoints(plays.map(p => p.card)) }
+    })
+    for (const id of ['D9-1', 'CJ-1', 'CQ-2', 'D9-2']) s = must(s, s.turn, { type: 'play', card: id })
+    return s
+  }
+  it('counts a caught Charlie for the side that takes it, if the table plays it', () => {
+    expect(lastTrick().history[0].items).toContainEqual({ code: 'charlieCaught', side: 're', points: 1 })
+    expect(lastTrick({ charlieCaught: false }).history[0].items.map(i => i.code)).not.toContain('charlieCaught')
+  })
+})
+
 describe('compulsory solos', () => {
   it('forces the owed solos in the last rounds', () => {
     const { state } = playSession('doppelkopf', 4, { ...DDV_OPTIONS, rounds: 5 }, 7)

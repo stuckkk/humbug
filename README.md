@@ -6,13 +6,13 @@ leave their imprint on the table.
 
 | Game | Players | Starts with | Switches |
 |---|---|---|---|
-| Doppelkopf | 4 | House rules with nines | nines, second ♥10 wins, last-trick exception, pigs, super pigs, poverty, redeal with five nines, Bock rounds, compulsory solo; preset "Tournament (DDV)" |
+| Doppelkopf | 4 | House rules with nines | nines, second ♥10 wins, last-trick exception, catching Charlie, pigs, super pigs, poverty, redeal with five nines, Bock rounds, compulsory solo; preset "Tournament (DDV)" |
 | Skat | 3 or 4 | Official rules (ISkO) | Kontra and Re, Ramsch, passing the skat, Bock rounds, Seeger-Fabian scoring; preset "Pub rules" |
 | Durak | 2 to 6 | Throw-in (Podkidnoy) | passing on (Perevodnoy), neighbours only, bluffing (attack with cards that do not fit until someone calls "Humbug!"), 24/36/52 cards, first attack of five, the Durak defends first |
 
 Bots come in two levels: *Relaxed* plays by rules of thumb, *Sharp* plays the unseen cards through
 many times before it moves. Both see only what a person in their seat would be sent.
-German and English can be switched at any time. Background music in four styles can be switched on at the
+German and English can be switched at any time. Background music in six styles (calm, jazz club, bossa nova, gypsy swing, lo-fi, film noir) can be switched on at the
 table; the browser makes it up as it plays, so there are no sound files.
 
 The rules in full, including the points where groups differ: [GAME_LOGIC.md](GAME_LOGIC.md).
@@ -81,6 +81,7 @@ npx tsx scripts/arena.ts skat 100    # Sharp against Relaxed
 
 - `src/core`: cards, random numbers, trick rules and the `GameModule` interface every game implements
 - `src/games/<game>`: rules, engine, view, bots and tests; no UI, no network
-- `src/audio`: sound effects and music (`compose.ts` writes the notes, `music.ts` plays them)
+- `src/audio`: sound effects and music, all made in the browser: `themes/` holds the written pieces, `arrange.ts` turns
+  them into whole arrangements, `compose.ts` makes up the calm music, `instruments.ts` plays the notes, `music.ts` schedules them
 - `src/ui`: shared screens and table; what differs per game is in `src/ui/games`
 - `src/network`, `server/src`: protocol, rooms, reconnects and bot timing; contains no game rules

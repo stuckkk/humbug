@@ -7,6 +7,8 @@ export interface DokoOptions {
   secondTenWins: boolean
   lastTrickFirstTen: boolean
   pigs: boolean
+  /** Taking an opponent's ♣J in the last trick is a special point. */
+  charlieCaught: boolean
   superPigs: boolean
   poverty: boolean
   throwNines: boolean

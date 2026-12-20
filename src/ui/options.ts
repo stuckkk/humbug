@@ -18,6 +18,7 @@ export const FIELDS: Record<GameId, Field[]> = {
     { key: 'nines' },
     { key: 'secondTenWins' },
     { key: 'lastTrickFirstTen', needs: ['secondTenWins'] },
+    { key: 'charlieCaught' },
     { key: 'pigs' },
     { key: 'superPigs', needs: ['pigs', 'nines'] },
     { key: 'poverty' },

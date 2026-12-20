@@ -79,7 +79,8 @@ If nobody wins, each side gets only the first line's "under" points it achieved 
 
 Special points, in normal games, weddings with a partner and poverty (not in solos), netted between
 the sides: winning as Kontra; a trick worth 40 or more (Doppelkopf); catching an opponent's ♦A
-(fox); taking the last trick with a ♣J (Charlie).
+(fox); taking the last trick with a ♣J (Charlie); with `charlieCaught`, taking an opponent's ♣J in the
+last trick (Charlie caught, once for each ♣J).
 
 Every player of the better side gets the result, the others its negative. In a solo the soloist
 counts three times, so every round adds up to zero.
@@ -92,6 +93,7 @@ counts three times, so every round adds up to zero.
 | `lastTrickFirstTen` | off | … except in the last trick |
 | `pigs` (Schweinchen) | on | A player holding both ♦A at the first card has the two highest trumps. Only with normal trumps, not in announced solos. Shown when the first is played. They cannot be caught as foxes |
 | `superPigs` | off | If there are pigs in play, a player holding both ♦9 ranks them above the pigs (needs nines) |
+| `charlieCaught` | on | Taking an opponent's ♣J in the last trick is a special point (see 2.5) |
 | `poverty` | on | see 2.2 |
 | `throwNines` | off | see 2.2 (needs nines) |
 | `bock` | off | After certain rounds the next four count double: a 120:120 result, a lost Re or Kontra announcement, or a trick of four plain hearts. Further triggers add four more rounds, never more than double |

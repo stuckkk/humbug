@@ -84,6 +84,10 @@
         "label": "Im letzten Stich gewinnt die erste",
         "hint": "Ausnahme zur Regel darüber"
       },
+      "charlieCaught": {
+        "label": "Karlchen fangen",
+        "hint": "Wer den Kreuz-Buben des Gegners im letzten Stich fängt, bekommt einen Sonderpunkt"
+      },
       "pigs": {
         "label": "Schweinchen",
         "hint": "Beide Karo-Asse auf einer Hand sind die höchsten Trümpfe"
@@ -309,7 +313,8 @@
       "againstQueens": "Gegen die Alten",
       "doppelkopf": "Doppelkopf",
       "fox": "Fuchs gefangen",
-      "charlie": "Karlchen"
+      "charlie": "Karlchen",
+      "charlieCaught": "Karlchen gefangen"
     },
     "playSolo": "Solo spielen"
   },
@@ -455,9 +460,11 @@
     "musicStyle": "Musikstil",
     "musicStyles": {
       "calm": "Ruhig",
-      "lounge": "Lounge",
-      "tavern": "Wirtshaus",
-      "suspense": "Spannung"
+      "jazz": "Jazzclub",
+      "bossa": "Bossa nova",
+      "swing": "Gypsy-Swing",
+      "lofi": "Lo-Fi",
+      "noir": "Film noir"
     },
     "musicVolume": "Lautstärke der Musik",
     "musicVolumes": {
@@ -500,7 +507,7 @@
       },
       {
         "h": "Sonderpunkte",
-        "p": "Doppelkopf (ein Stich mit 40 Augen), Fuchs (Karo-Ass des Gegners), Karlchen (Kreuz-Bube macht den letzten Stich) und Gegen die Alten. Im Solo gibt es keine."
+        "p": "Doppelkopf (ein Stich mit 40 Augen), Fuchs (Karo-Ass des Gegners), Karlchen (Kreuz-Bube macht den letzten Stich), Karlchen gefangen (Kreuz-Bube des Gegners im letzten Stich, falls am Tisch gespielt) und Gegen die Alten. Im Solo gibt es keine."
       }
     ],
     "skat": [

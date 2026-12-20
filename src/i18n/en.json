@@ -84,6 +84,10 @@
         "label": "In the last trick the first one wins",
         "hint": "Exception to the rule above"
       },
+      "charlieCaught": {
+        "label": "Catch Charlie",
+        "hint": "Taking an opponent's jack of clubs in the last trick is a special point"
+      },
       "pigs": {
         "label": "Pigs (Schweinchen)",
         "hint": "Both aces of diamonds in one hand are the highest trumps"
@@ -309,7 +313,8 @@
       "againstQueens": "Against the queens",
       "doppelkopf": "Doppelkopf",
       "fox": "Fox caught",
-      "charlie": "Charlie"
+      "charlie": "Charlie",
+      "charlieCaught": "Charlie caught"
     },
     "playSolo": "Play this solo"
   },
@@ -455,9 +460,11 @@
     "musicStyle": "Music style",
     "musicStyles": {
       "calm": "Calm",
-      "lounge": "Lounge",
-      "tavern": "Tavern",
-      "suspense": "Suspense"
+      "jazz": "Jazz club",
+      "bossa": "Bossa nova",
+      "swing": "Gypsy swing",
+      "lofi": "Lo-fi",
+      "noir": "Film noir"
     },
     "musicVolume": "Music volume",
     "musicVolumes": {
@@ -500,7 +507,7 @@
       },
       {
         "h": "Special points",
-        "p": "Doppelkopf (a trick worth 40), a caught fox (an opponent's ace of diamonds), Charlie (jack of clubs takes the last trick) and winning against the queens. Solos have none."
+        "p": "Doppelkopf (a trick worth 40), a caught fox (an opponent's ace of diamonds), Charlie (jack of clubs takes the last trick), Charlie caught (an opponent's jack of clubs in the last trick, if played at this table) and winning against the queens. Solos have none."
       }
     ],
     "skat": [
