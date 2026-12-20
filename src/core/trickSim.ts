@@ -10,6 +10,8 @@ export interface SimCard {
   /** 0 trump, 1–4 plain suits. */
   g: number
   p: number
+  /** Position among the different powers of its group, 0 for the lowest. */
+  r: number
   pts: number
   /** Rough chance to hold the trick when others still play after it. */
   s: number
@@ -28,11 +30,12 @@ export type SimMode = 'points' | 'null' | 'ramsch'
 export function simDeck(deck: readonly Card[], rules: TrickRules): Map<string, SimCard> {
   const all: SimCard[] = deck.map(card => {
     const group = rules.group(card)
-    return { card, g: group === 'trump' ? 0 : 1 + SUITS.indexOf(group), p: rules.power(card), pts: cardPoints(card), s: 0, second: !!rules.secondWins?.(card, false) }
+    return { card, g: group === 'trump' ? 0 : 1 + SUITS.indexOf(group), p: rules.power(card), r: 0, pts: cardPoints(card), s: 0, second: !!rules.secondWins?.(card, false) }
   })
   const trumps = all.filter(c => c.g === 0)
   for (const c of all) {
     const higher = all.filter(o => o.g === c.g && o.p > c.p).length
+    c.r = new Set(all.filter(o => o.g === c.g && o.p < c.p).map(o => o.p)).size
     if (c.g === 0) {
       const f = 1 - higher / trumps.length
       c.s = 0.1 + 0.9 * f * f
@@ -137,6 +140,10 @@ export interface SimSetup {
   mode: SimMode
   /** The second of two equal top cards wins even in the last trick. */
   secondInLast: boolean
+  /** A game's own way to pick a card, instead of `quickPlay`. */
+  play?(seat: number, hand: readonly SimCard[], trick: readonly SimPlay[], secondAllowed: boolean): SimCard
+  /** Called for each card, once it lies on the table. */
+  onPlay?(seat: number, c: SimCard, trick: readonly SimPlay[]): void
   /** Called for each finished trick. */
   onTrick(plays: SimPlay[], winner: number, points: number, last: boolean): void
   /** Ends the simulation early. */
@@ -160,7 +167,10 @@ export function simulate(s: SimSetup, first: SimCard | null): void {
       c = forced
       forced = null
     } else {
-      c = quickPlay(hand, trick, { ...ctx, seat, alone: seat === s.soloist, mate: o => s.mate(seat, o), secondAllowed: !last || s.secondInLast })
+      const secondAllowed = !last || s.secondInLast
+      c = s.play
+        ? s.play(seat, hand, trick, secondAllowed)
+        : quickPlay(hand, trick, { ...ctx, seat, alone: seat === s.soloist, mate: o => s.mate(seat, o), secondAllowed })
       // A little unpredictability keeps all simulations from sharing the same blind spot.
       if (hand.length > 2 && s.random() < 0.06) {
         const legal = simLegal(hand, trick)
@@ -169,6 +179,7 @@ export function simulate(s: SimSetup, first: SimCard | null): void {
     }
     hand.splice(hand.indexOf(c), 1)
     trick.push({ seat, c })
+    s.onPlay?.(seat, c, trick)
     if (trick.length < n) {
       turn = s.ring[(s.ring.indexOf(seat) + 1) % n]
       continue

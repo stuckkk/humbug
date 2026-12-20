@@ -2,11 +2,15 @@ import { cardPoints, sumPoints, SUITS, type Card } from '../../core/cards'
 import { dealUnseen, type Slot } from '../../core/determinize'
 import type { BotLevel } from '../../core/game'
 import { shownVoids } from '../../core/trick'
-import { bestOf, distinct, quickPlay, simDeck, simLegal, simulate, type SimCard, type SimPlay } from '../../core/trickSim'
+import { bestOf, distinct, simDeck, simLegal, simulate, type SimCard, type SimPlay } from '../../core/trickSim'
+import { bestRated, copyMemory, newMemory, ratePlays, remember, sensible, type Memory, type Situation } from './policy'
 import { dokoDeck, dokoRules, isCharlie, isClubQueen, isFox, isSolo, scoreRound, SEATS } from './rules'
 import { SOLOS, type DokoAction, type DokoGame, type DokoOptions, type DokoView, type Level, type Party, type Reservation, type Solo } from './types'
 
-const BUDGET_MS = 40
+/** How long Sharp thinks about a card: imagined rounds, but no longer than the time. Tests set a fixed number. */
+export const THINKING = { ms: 80, samples: 160 }
+/** What a card point of the rating counts for next to the result of the imagined rounds. */
+const TRUST = 0.02
 const simCache = new Map<string, Map<string, SimCard>>()
 
 /** Precomputed card ranks for a game under the table's options. */
@@ -70,9 +74,15 @@ function chooseReservation(view: DokoView, level: BotLevel, random: () => number
   const owes = options.mandatorySolo && !view.soloDone[view.seat]
   if (level === 'sharp' && (forced || solos[0].v > -3)) {
     const top = solos.slice(0, forced ? 4 : 3).map(x => x.s)
-    const { best, means } = bestOf<Solo>(top, 50, BUDGET_MS, () => {
+    const { best, means } = bestOf<Solo>(top, 50, THINKING.ms, () => {
       const hands = guessHands(view, random)
-      return hands && (s => playOut({ ...view, kind: s, soloist: view.seat }, hands, null, random))
+      return (
+        hands &&
+        (s => {
+          const solo: DokoView = { ...view, kind: s, soloist: view.seat, parties: view.parties.map((_, i) => (i === view.seat ? 're' : 'kontra')) }
+          return playOut(solo, newMemory(simFor(s, options, false, false).values()), hands, null, random)
+        })
+      )
     })
     if (forced || Math.max(...means) > (owes ? 1 : 3)) return best
   } else if (forced || solos[0].v > (owes ? -0.6 : 0)) return solos[0].s
@@ -140,8 +150,32 @@ function partiesIn(view: DokoView, hands: readonly (readonly Card[])[]): Party[]
   return hands.map((_, s) => (queens.has(s) ? 're' : 'kontra'))
 }
 
+/** Everything the cards on the table have told. */
+function memoryOf(view: DokoView, sim: Map<string, SimCard>): Memory {
+  const memory = newMemory(sim.values())
+  for (const plays of [...view.tricks.map(t => t.plays), view.trick]) {
+    const led = plays.length ? sim.get(plays[0].card.id)!.g : 0
+    for (const p of plays) remember(memory, p.seat, sim.get(p.card.id)!, led)
+  }
+  return memory
+}
+
+/** How likely `other` plays with `seat`, if `known` tells whose side is public. */
+function mateChance(seat: number, other: number, parties: readonly (Party | null)[], known: readonly boolean[]): number {
+  const mine = parties[seat]
+  if (known[other]) return parties[other] === mine && mine !== null ? 1 : 0
+  // Two against two: one partner among the others, unless that one is known already.
+  let hidden = 0
+  for (let s = 0; s < SEATS; s++) {
+    if (s === seat) continue
+    if (!known[s]) hidden++
+    else if (parties[s] === mine) return 0
+  }
+  return 1 / hidden
+}
+
 /** Plays an imagined deal to its end and scores it for the viewer. `extra` adds an announcement. */
-function playOut(view: DokoView, hands: readonly (readonly Card[])[], first: SimCard | null, random: () => number, extra: Level = 0): number {
+function playOut(view: DokoView, table: Memory, hands: readonly (readonly Card[])[], first: SimCard | null, random: () => number, extra: Level = 0): number {
   const o = view.options
   const sim = simFor(view.kind, o, view.pigs !== null, view.superPigs !== null)
   let parties = partiesIn(view, hands)
@@ -155,8 +189,14 @@ function playOut(view: DokoView, hands: readonly (readonly Card[])[], first: Sim
     if (pts >= 40) specials.push({ code: 'doppelkopf', seat: winner, from: -1 })
     for (const p of plays) if (view.pigs === null && isFox(p.card)) specials.push({ code: 'fox', seat: winner, from: p.seat })
     if (last && isCharlie(plays.find(p => p.seat === winner)!.card)) specials.push({ code: 'charlie', seat: winner, from: -1 })
+    if (last && o.charlieCaught) for (const p of plays) if (isCharlie(p.card)) specials.push({ code: 'charlieCaught', seat: winner, from: p.seat })
   }
   view.tricks.forEach(t => collect(t.plays, t.winner, t.points, false))
+  // Players in the imagined round only know the sides that have come to light.
+  const known = view.parties.map(p => p !== null || openWedding)
+  const silent = parties.map((p, s) => p === 're' && parties.every((q, i) => i === s || q !== 're'))
+  const memory = copyMemory(table)
+  const foxes = !isSolo(view.kind) && view.pigs === null
   let done = view.tricks.length
   simulate(
     {
@@ -168,6 +208,25 @@ function playOut(view: DokoView, hands: readonly (readonly Card[])[], first: Sim
       mate: (a, b) => parties[a] === parties[b],
       mode: 'points',
       secondInLast: !o.lastTrickFirstTen,
+      play: (seat, hand, trick, secondAllowed) =>
+        bestRated(
+          ratePlays(hand, trick, {
+            seat,
+            memory,
+            mate: other => (silent[seat] ? 0 : mateChance(seat, other, parties, known)),
+            re: openWedding ? null : parties[seat] === 're',
+            soloist: isSolo(view.kind) || silent[seat] ? parties.indexOf('re') : null,
+            secondAllowed,
+            foxes,
+          }),
+        ).card,
+      onPlay: (seat, c, trick) => {
+        remember(memory, seat, c, trick[0].c.g)
+        if (isClubQueen(c.card) && !openWedding) {
+          known[seat] = true
+          if (known.filter((k, s) => k && parties[s] === 're').length === 2) known.fill(true)
+        }
+      },
       onTrick: (plays, winner, pts, last) => {
         collect(plays.map(p => ({ seat: p.seat, card: p.c.card })), winner, pts, last)
         done++
@@ -176,6 +235,7 @@ function playOut(view: DokoView, hands: readonly (readonly Card[])[], first: Sim
           if (winner !== bride) {
             parties = parties.map((_, s) => (s === bride || s === winner ? 're' : 'kontra'))
             openWedding = false
+            silent.fill(false)
           } else if (done >= 3) openWedding = false
         }
       },
@@ -205,21 +265,29 @@ function choosePlay(view: DokoView, level: BotLevel, random: () => number): stri
   const trick: SimPlay[] = view.trick.map(p => ({ seat: p.seat, c: sim.get(p.card.id)! }))
   const options = distinct(simLegal(hand, trick))
   if (options.length === 1) return options[0].card.id
-  const quick = quickPlay(hand, trick, {
+  const memory = memoryOf(view, sim)
+  const known = view.parties.map(p => p !== null)
+  const parties = view.parties.map((p, s) => (s === view.seat ? view.myParty : p))
+  const situation: Situation = {
     seat: view.seat,
-    seats: SEATS,
-    alone: view.soloist === view.seat,
+    memory,
+    mate: s => (view.soloist === view.seat ? 0 : mateChance(view.seat, s, parties, known)),
+    re: view.myParty && view.myParty === 're',
     soloist: view.soloist,
-    mate: s => view.myParty !== null && view.parties[s] === view.myParty,
-    mode: 'points',
     secondAllowed: view.hand.length > 1 || !view.options.lastTrickFirstTen,
-  })
-  if (level === 'relaxed') return quick.card.id
-  const { best } = bestOf(options, 60, BUDGET_MS, () => {
+    foxes: !isSolo(view.kind) && view.pigs === null,
+  }
+  const rated = sensible(ratePlays(hand, trick, situation), trick, situation.secondAllowed).filter(r => options.includes(r.card))
+  if (level === 'relaxed' || rated.length === 1) return bestRated(rated).card.card.id
+  const { means } = bestOf(rated, THINKING.samples, THINKING.ms, () => {
     const hands = guessHands(view, random)
-    return hands && (c => playOut(view, hands, c, random) + (c === quick ? 0.05 : 0))
+    return hands && (r => playOut(view, memory, hands, r.card, random))
   })
-  return best.card.id
+  // Imagined rounds are noisy; the rating knows which cards are worth keeping and settles near ties.
+  const score = (k: number) => means[k] + rated[k].value * TRUST
+  let top = 0
+  rated.forEach((_, k) => score(k) > score(top) && (top = k))
+  return rated[top].card.card.id
 }
 
 /** An announcement worth making now, or null. */
@@ -233,7 +301,8 @@ function chooseAnnouncement(view: DokoView, level: BotLevel, random: () => numbe
     return good > 2.6 ? 1 : null
   }
   // Waiting costs nothing while the deadline has not come, and shows more cards.
-  const { best, means } = bestOf<Level>([0, range.min], 70, BUDGET_MS / 2, () => {
+  const memory = memoryOf(view, simFor(view.kind, view.options, view.pigs !== null, view.superPigs !== null))
+  const { best, means } = bestOf<Level>([0, range.min], 70, THINKING.ms / 2, () => {
     const hands = guessHands(view, random)
     if (!hands) return null
     // The same course of play, scored with and without the announcement.
@@ -241,7 +310,7 @@ function chooseAnnouncement(view: DokoView, level: BotLevel, random: () => numbe
     return l => {
       let s = seed
       const replay = () => (s = (s * 9301.7 + 0.2113) % 1)
-      return playOut(view, hands, null, replay, l)
+      return playOut(view, memory, hands, null, replay, l)
     }
   })
   return best !== 0 && means[1] - means[0] > 0.7 ? range.min : null

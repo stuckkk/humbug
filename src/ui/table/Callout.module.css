@@ -1,0 +1,66 @@
+.place {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 96%;
+  padding: 0.5rem 1.8rem 0.9rem;
+  border-radius: 6px;
+  background: var(--spot);
+  color: var(--ink);
+  text-align: center;
+  rotate: -2deg;
+  animation: stamp 2.8s both;
+}
+
+.stamp span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.stamp strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 8vw, 4.4rem);
+  font-weight: 600;
+  line-height: 0.95;
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  7% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Without motion it must stay for its whole time instead of ending at once. */
+:root[data-motion='off'] .stamp {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-motion='system'] .stamp {
+    animation: none;
+  }
+}

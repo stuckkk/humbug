@@ -361,7 +361,10 @@ function endRound(state: DokoState): void {
     count[side] += 1
     if (t.points >= 40) specials.push({ code: 'doppelkopf', side })
     if (state.pigs === null) for (const p of t.plays) if (isFox(p.card) && parties[p.seat] !== side) specials.push({ code: 'fox', side })
-    if (i === tricks.length - 1 && isCharlie(t.plays.find(p => p.seat === t.winner)!.card)) specials.push({ code: 'charlie', side })
+    if (i === tricks.length - 1) {
+      if (isCharlie(t.plays.find(p => p.seat === t.winner)!.card)) specials.push({ code: 'charlie', side })
+      if (options.charlieCaught) for (const p of t.plays) if (isCharlie(p.card) && parties[p.seat] !== side) specials.push({ code: 'charlieCaught', side })
+    }
   })
   const solo = state.soloist !== null
   const { winner, items, value } = scoreRound({ points, tricks: count, announced: state.announced, solo, specials })

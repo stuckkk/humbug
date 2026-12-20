@@ -7,8 +7,10 @@ import styles from './Table.module.css'
 
 export interface Badge {
   text: string
-  /** Filled in the spot colour: something said aloud. */
+  /** Filled: something said aloud. */
   loud?: boolean
+  /** Large and in the spot colour: an announcement everyone has to know about. */
+  called?: boolean
 }
 
 export interface SeatState {
@@ -36,7 +38,7 @@ export interface TableContext {
 
 function Badges({ list }: { list: Badge[] }) {
   return list.map(b => (
-    <span key={b.text} className={cx(styles.badge, b.loud && styles.loud)}>
+    <span key={b.text} className={cx(styles.badge, b.loud && styles.loud, b.called && styles.called)}>
       {b.text}
     </span>
   ))
