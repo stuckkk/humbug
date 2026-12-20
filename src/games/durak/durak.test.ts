@@ -92,6 +92,95 @@ describe('passing on', () => {
   })
 })
 
+describe('bluffing', () => {
+  const on = { bluffing: true }
+  const attack = (seat: number, card: string): [number, DurakAction] => [seat, { type: 'attack', card }]
+  const call = (seat: number, card: string): [number, DurakAction] => [seat, { type: 'call', card }]
+  const refused = (s: DurakState, [seat, a]: [number, DurakAction]) => {
+    const r = apply(s, seat, a)
+    return r.ok ? null : r.error
+  }
+  const table = (s: DurakState) => s.table.map(p => p.attack.id)
+
+  it('is refused unless the option is on', () => {
+    expect(refused(run(setup(['S6 C9', 'S7 D9 D10', 'D8 CA'], ''), attack(0, 'S6')), attack(2, 'D8'))).toBe('CANNOT_ADD')
+  })
+  it('gives a caught card back and allows no second bluff before the next deal', () => {
+    let s = run(setup(['S6 C9 C10', 'S7 D9 D10', 'D8 D6 CA'], '', on), attack(0, 'S6'), attack(2, 'D8'))
+    expect(table(s)).toEqual(['S6', 'D8'])
+    expect(refused(s, call(2, 'D8'))).toBe('CANNOT_CALL')
+    expect(refused(s, call(1, 'S6'))).toBe('CANNOT_CALL')
+    s = run(s, call(0, 'D8'))
+    expect(table(s)).toEqual(['S6'])
+    expect(ids(s.hands[2])).toContain('D8')
+    expect(ids(s.known[2])).toEqual(['D8'])
+    expect(s.notice).toMatchObject({ code: 'bluffCaught', seat: 2, other: 0 })
+    expect(refused(s, attack(2, 'CA'))).toBe('CANNOT_ADD')
+    // Proper cards are still fine, and so are the bluffs of others.
+    s = run(s, attack(2, 'D6'), attack(0, 'C9'), [1, { type: 'take' }])
+    expect(s.bouts).toBe(1)
+    expect(s.caught).toEqual([false, false, true])
+    s.phase = 'roundEnd'
+    for (const i of [0, 1, 2]) act(s, i, { type: 'ready' })
+    expect(s.caught).toEqual([false, false, false])
+  })
+  it('silences a wrong caller for this attack only', () => {
+    let s = run(setup(['S6 C9 C10', 'S7 D9 D10', 'D8 D6 CA'], '', on), attack(0, 'S6'), attack(2, 'D6'), call(1, 'D6'))
+    expect(table(s)).toEqual(['S6', 'D6'])
+    expect(s.notice).toMatchObject({ code: 'bluffWrong', seat: 1, other: 2 })
+    s = run(s, attack(2, 'D8'))
+    expect(refused(s, call(1, 'D8'))).toBe('CANNOT_CALL')
+    s = run(s, [1, { type: 'take' }])
+    expect(s).toMatchObject({ bouts: 1, wrongCall: [false, false, false] })
+  })
+  it('works once the card is beaten', () => {
+    const s = run(setup(['S6 C9 C10', 'S7 D9 D10', 'D8 CK CA'], '', on), attack(0, 'S6'), attack(2, 'D8'), [1, { type: 'defend', card: 'D9', target: 'D8' }])
+    expect(refused(s, call(0, 'D8'))).toBe('CANNOT_CALL')
+  })
+  it('judges a card by the moment it was played', () => {
+    // The 8 only fits after the defender has beaten the 6 with one.
+    const s = run(setup(['S6 C9 C10', 'S8 D9 D10', 'D8 CK CA'], '', on), attack(0, 'S6'), attack(2, 'D8'), [1, { type: 'defend', card: 'S8', target: 'S6' }], call(0, 'D8'))
+    expect(table(s)).toEqual(['S6'])
+  })
+  it('leaves cards that others added because of the bluff', () => {
+    const s = run(setup(['S6 C8 C10', 'S7 D9 D10', 'D8 CK CA'], '', on), attack(0, 'S6'), attack(2, 'D8'), attack(0, 'C8'), call(1, 'D8'))
+    expect(table(s)).toEqual(['S6', 'C8'])
+    expect(run(s, call(1, 'C8')).notice).toMatchObject({ code: 'bluffWrong' })
+  })
+  it('lets players bluff who are not next to the defender', () => {
+    const s = run(setup(['S6 C9', 'S7 D9 D10', 'D8 CA', 'D6 CK'], '', { ...on, neighbours: true }), attack(0, 'S6'), attack(3, 'D6'))
+    expect(run(s, call(1, 'D6')).caught).toEqual([false, false, false, true])
+  })
+  it('asks someone picking up about every card added after that', () => {
+    let s = run(setup(['S6 C9 C10', 'S7 D9 D10', 'D8 CK CA'], '', on), attack(0, 'S6'), [1, { type: 'take' }])
+    expect(seatsToAct(s)).toEqual([0, 2])
+    s = run(s, attack(2, 'D8'), [0, { type: 'done' }], [2, { type: 'done' }])
+    expect(seatsToAct(s)).toEqual([1])
+    expect(run(s, [1, { type: 'done' }]).hands[1]).toHaveLength(5)
+    const caught = run(s, call(1, 'D8'))
+    expect(table(caught)).toEqual(['S6'])
+    expect(seatsToAct(caught)).toEqual([0])
+  })
+  it('can be passed on and then called by the new defender', () => {
+    const s = run(setup(['S6 C9', 'D6 D9 D10', 'S9 CA SK DK', 'D8 CK'], '', { ...on, passing: true }), attack(0, 'S6'), attack(3, 'D8'))
+    expect(ids(passOnCards(s, 1))).toEqual(['D6'])
+    expect(table(run(s, [1, { type: 'passOn', card: 'D6' }], call(2, 'D8')))).toEqual(['S6', 'D6'])
+  })
+  it('never tells anyone that a card is a bluff', () => {
+    // The same play, proper once and a bluff once: the others may do the same in both.
+    const after = (card: string) => run(setup(['S6 C9 C10', 'S7 D9 D10', 'D6 D8 CA'], '', on), attack(0, 'S6'), attack(2, card))
+    for (const seat of [0, 1]) {
+      const [proper, bluff] = ['D6', 'D8'].map(card => viewFor(after(card), seat))
+      expect(proper.canCall).toEqual(['D6'])
+      expect(bluff.canCall).toEqual(['D8'])
+      const same = ({ handCounts, caught, notice, canTake, canDone }: typeof bluff) => ({ handCounts, caught, notice, canTake, canDone })
+      expect(same(bluff)).toEqual(same(proper))
+      expect(Object.keys(bluff)).toEqual(Object.keys(proper))
+      expect(JSON.stringify(bluff)).not.toContain('"bluffs"')
+    }
+  })
+})
+
 describe('the end', () => {
   it('names the Durak, or nobody on a draw', () => {
     expect(run(setup(['S6', 'S7 D9'], ''), [0, { type: 'attack', card: 'S6' }], [1, { type: 'defend', card: 'S7', target: 'S6' }]).history[0]).toMatchObject({ durak: 1, deltas: [0, -1] })
@@ -110,6 +199,7 @@ describe('sessions played by bots', () => {
   it('keeps all cards in play with every mix of options and seats', () => {
     const random = randomFrom(21)
     let draws = 0
+    const called: Record<string, number> = {}
     for (let seed = 0; seed < 400; seed++) {
       const seats = 2 + (seed % 5)
       const raw = { ...randomOptions(DEFAULT_OPTIONS, random), deck: [24, 36, 52][seed % 3], rounds: 4 }
@@ -118,12 +208,14 @@ describe('sessions played by bots', () => {
         const s = x as DurakState
         const all = [...s.hands.flat(), ...s.stock, ...s.discard, ...s.table.flatMap(p => (p.defense ? [p.attack, p.defense] : [p.attack]))]
         if (all.length !== size || new Set(all.map(c => c.id)).size !== size) throw new Error(`cards lost (${all.length})`)
+        if (s.notice) called[s.notice.code] = (called[s.notice.code] ?? 0) + 1
         if (s.table.length > s.limit) throw new Error('too many attack cards')
         for (let i = 0; i < seats; i++) for (const k of s.known[i]) if (!s.hands[i].some(c => c.id === k.id)) throw new Error('wrong knowledge')
       })
       draws += (state as DurakState).history.filter(r => r.durak === null).length
     }
     expect(draws).toBeGreaterThan(0)
+    expect(called.bluffCaught).toBeGreaterThan(0)
   })
   it('never shows a seat what it may not know', () => {
     const random = randomFrom(8)
@@ -135,7 +227,7 @@ describe('sessions played by bots', () => {
           const open = new Set([...s.known.flat().map(c => c.id), s.trumpCard.id])
           const hidden = [...s.stock, ...s.hands.filter((_, i) => i !== seat).flat()].filter(c => !open.has(c.id))
           for (const c of hidden) if (text.includes(`"${c.id}"`)) throw new Error(`seat ${seat} sees ${c.id}`)
-          if (text.includes('"rng"') || text.includes('"stock"') || text.includes('"passed"')) throw new Error('secret field')
+          if (text.includes('"rng"') || text.includes('"stock"') || text.includes('"passed"') || text.includes('"bluffs"') || text.includes('"wrongCall"')) throw new Error('secret field')
         }
       })
     }

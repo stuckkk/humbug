@@ -30,7 +30,7 @@ export interface BaseView {
   scores: number[]
   handCounts: number[]
   /** Something happened that the cards alone do not show (e.g. a redeal); `n` counts them. */
-  notice: { n: number; code: string; seat: number | null } | null
+  notice: { n: number; code: string; seat: number | null; other?: number } | null
   history: BaseRecord[]
 }
 

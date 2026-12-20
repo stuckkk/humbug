@@ -1,4 +1,4 @@
-import { attackCards, canDone, canTake, passOnCards } from './engine'
+import { attackCards, bluffCards, callableCards, canDone, canTake, passOnCards } from './engine'
 import { canBeat } from './rules'
 import type { DurakState, DurakView } from './types'
 
@@ -12,7 +12,7 @@ export function viewFor(state: DurakState, seat: number): DurakView {
       if (targets.length) canDefend[c.id] = targets
     }
   }
-  // Who still could add a card is not shown: it would tell what they hold.
+  // Who still could add a card is not shown: it would tell what they hold. Nor is which card is a bluff.
   return {
     game: 'durak',
     seat,
@@ -40,6 +40,9 @@ export function viewFor(state: DurakState, seat: number): DurakView {
     lastBout: state.lastBout,
     bouts: state.bouts,
     canAttack: attackCards(state, seat).map(c => c.id),
+    canBluff: bluffCards(state, seat).map(c => c.id),
+    canCall: callableCards(state, seat).map(c => c.id),
+    caught: state.caught ?? [],
     canDefend,
     canPassOn: passOnCards(state, seat).map(c => c.id),
     canTake: canTake(state, seat),

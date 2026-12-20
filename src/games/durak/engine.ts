@@ -32,6 +32,9 @@ export function createGame(seats: number, options: DurakOptions, seed: number): 
     lastBout: null,
     bouts: 0,
     notice: null,
+    bluffs: [],
+    caught: Array(seats).fill(false),
+    wrongCall: Array(seats).fill(false),
     history: [],
     rng,
   }
@@ -60,6 +63,7 @@ function deal(state: DurakState): void {
   state.lastBout = null
   state.bouts = 0
   state.untouched = true
+  state.caught = Array(n).fill(false)
   const previous = state.history[state.history.length - 1]
   if (state.options.durakDefends && previous && previous.durak !== null) state.attacker = (previous.durak + n - 1) % n
   else state.attacker = lowestTrumpHolder(state)
@@ -108,6 +112,8 @@ function startBout(state: DurakState, attacker: number): void {
   state.table = []
   state.taking = false
   state.passed = state.passed.map(() => false)
+  state.bluffs = []
+  state.wrongCall = state.passed.map(() => false)
   setLimit(state)
 }
 
@@ -120,6 +126,20 @@ export function attackCards(state: DurakState, seat: number): Card[] {
   return state.hands[seat].filter(c => state.table.some(p => p.attack.rank === c.rank || p.defense?.rank === c.rank))
 }
 
+/** Cards the seat could add although it is not allowed to. */
+export function bluffCards(state: DurakState, seat: number): Card[] {
+  if (!state.options.bluffing || state.phase !== 'playing' || seat === state.defender || !isIn(state, seat)) return []
+  if (state.table.length === 0 || state.table.length >= state.limit || state.caught[seat]) return []
+  const allowed = attackCards(state, seat)
+  return state.hands[seat].filter(c => !allowed.includes(c))
+}
+
+/** Cards on the table the seat may call. The opening card is always allowed, so it cannot be a bluff. */
+export function callableCards(state: DurakState, seat: number): Card[] {
+  if (!state.options.bluffing || state.phase !== 'playing' || !isIn(state, seat) || state.wrongCall[seat]) return []
+  return state.table.slice(1).flatMap(p => (p.defense || p.by === seat ? [] : [p.attack]))
+}
+
 /** Cards with which the defender may pass the attack on (Perevodnoy). */
 export function passOnCards(state: DurakState, seat: number): Card[] {
   if (state.phase !== 'playing' || !state.options.passing || seat !== state.defender || state.taking) return []
@@ -127,26 +147,22 @@ export function passOnCards(state: DurakState, seat: number): Card[] {
   const max = state.options.firstFive && state.untouched ? 5 : 6
   const needed = state.table.length + 1
   if (needed > max || state.hands[nextIn(state, seat)].length < needed) return []
-  // Adding matches ranks, so with nothing beaten all attack cards share one rank.
+  // With nothing beaten, all attack cards but bluffs share the rank of the first.
   return state.hands[seat].filter(c => c.rank === state.table[0].attack.rank)
 }
 
 const allBeaten = (state: DurakState) => state.table.every(p => p.defense)
 
-/** Seats that could still add a card and have not declined. */
-function pendingThrowers(state: DurakState): number[] {
-  return state.hands.flatMap((_, i) => (!state.passed[i] && attackCards(state, i).length > 0 ? [i] : []))
+export function canDone(state: DurakState, seat: number): boolean {
+  if (state.phase !== 'playing' || state.table.length === 0 || state.passed[seat]) return false
+  if (!state.taking && !allBeaten(state)) return false
+  // Someone picking up gets to look at what is added after that.
+  if (seat === state.defender) return state.taking && callableCards(state, seat).length > 0
+  return attackCards(state, seat).length > 0 || bluffCards(state, seat).length > 0
 }
 
-export function canDone(state: DurakState, seat: number): boolean {
-  return (
-    state.phase === 'playing' &&
-    state.table.length > 0 &&
-    (state.taking || allBeaten(state)) &&
-    !state.passed[seat] &&
-    attackCards(state, seat).length > 0
-  )
-}
+/** Seats that could still do something about this attack and have not declined. */
+const pending = (state: DurakState): number[] => state.hands.flatMap((_, i) => (canDone(state, i) ? [i] : []))
 
 export function canTake(state: DurakState, seat: number): boolean {
   return state.phase === 'playing' && seat === state.defender && !state.taking && state.table.length > 0 && !allBeaten(state)
@@ -156,12 +172,12 @@ export function seatsToAct(state: DurakState): number[] {
   if (state.phase === 'gameOver') return []
   if (state.phase === 'roundEnd') return notReady(state.ready)
   if (state.table.length === 0) return [state.attacker]
-  return state.taking || allBeaten(state) ? pendingThrowers(state) : [state.defender]
+  return state.taking || allBeaten(state) ? pending(state) : [state.defender]
 }
 
 /** Ends the bout once nobody can or wants to add a card. */
 function settle(state: DurakState): void {
-  if (state.table.length === 0 || !(state.taking || allBeaten(state)) || pendingThrowers(state).length > 0) return
+  if (state.table.length === 0 || !(state.taking || allBeaten(state)) || pending(state).length > 0) return
   const { attacker, defender } = state
   const cards = state.table.flatMap(p => (p.defense ? [p.attack, p.defense] : [p.attack]))
   state.lastBout = { pairs: state.table, defender, taken: state.taking }
@@ -235,7 +251,11 @@ export function act(state: DurakState, seat: number, action: DurakAction): strin
     case 'attack': {
       const card = find(action.card)
       if (!card) return 'NO_SUCH_CARD'
-      if (!attackCards(state, seat).includes(card)) return state.table.length === 0 ? 'NOT_YOUR_TURN' : 'CANNOT_ADD'
+      if (!attackCards(state, seat).includes(card)) {
+        if (state.table.length === 0) return 'NOT_YOUR_TURN'
+        if (!bluffCards(state, seat).includes(card)) return 'CANNOT_ADD'
+        state.bluffs.push(card.id)
+      }
       remove(state, seat, card)
       state.table.push({ attack: card, by: seat, defense: null })
       state.passed = state.passed.map(() => false)
@@ -266,10 +286,31 @@ export function act(state: DurakState, seat: number, action: DurakAction): strin
       setLimit(state)
       return null
     }
+    case 'call': {
+      const card = callableCards(state, seat).find(c => c.id === action.card)
+      if (!card) return 'CANNOT_CALL'
+      const { by } = state.table.find(p => p.attack === card)!
+      const n = (state.notice?.n ?? 0) + 1
+      if (state.bluffs.includes(card.id)) {
+        state.table = state.table.filter(p => p.attack !== card)
+        state.bluffs = state.bluffs.filter(id => id !== card.id)
+        state.hands[by].push(card)
+        state.known[by].push(card)
+        state.caught[by] = true
+        state.passed = state.passed.map(() => false)
+        state.notice = { n, code: 'bluffCaught', seat: by, other: seat }
+      } else {
+        state.wrongCall[seat] = true
+        state.notice = { n, code: 'bluffWrong', seat, other: by }
+      }
+      settle(state)
+      return null
+    }
     case 'take':
       if (!canTake(state, seat)) return 'NOT_NOW'
       state.taking = true
-      state.passed = state.passed.map(() => false)
+      // Picking up accepts what lies there now.
+      state.passed = state.passed.map((_, i) => i === seat)
       settle(state)
       return null
     case 'done':

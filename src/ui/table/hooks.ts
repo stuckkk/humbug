@@ -27,7 +27,7 @@ export function useCues(view: AnyView): void {
   const { t } = useTranslation()
   const mine = isMyTurn(view)
   const { cleared, onTable } = progress(view)
-  const now = { cleared, onTable, mine, over: isOver(view), round: view.round }
+  const now = { cleared, onTable, mine, over: isOver(view), round: view.round, notice: view.notice?.n ?? 0 }
   const last = useRef(now)
   const best = Math.max(...view.scores)
   const won = view.phase === 'gameOver' && view.scores[view.seat] === best
@@ -38,6 +38,7 @@ export function useCues(view: AnyView): void {
     if (now.over && !before.over) play(won ? 'win' : 'round')
     else if (now.cleared > before.cleared && now.round === before.round) play('trick')
     else if (now.onTable > before.onTable) play('card')
+    if (now.notice > before.notice && view.notice?.code.startsWith('bluff')) play('call')
     if (now.mine && !before.mine) {
       play('turn')
       if (getSettings().vibrate && document.visibilityState === 'visible') navigator.vibrate?.(40)
@@ -53,8 +54,8 @@ export function useCues(view: AnyView): void {
   }, [mine, t])
 }
 
-/** Playing a card with one tap, or two if the player wants to confirm. */
-export function usePlay(view: AnyView, onPlay: (card: Card) => void): { raised: string[]; tap(card: Card): void } {
+/** Playing a card with one tap, or two if the player wants to confirm or the card is `risky`. */
+export function usePlay(view: AnyView, onPlay: (card: Card) => void, risky: readonly string[] = []): { raised: string[]; tap(card: Card): void } {
   const { confirmPlay } = useSettings()
   const { cleared, onTable } = progress(view)
   const now = `${view.round}/${cleared}/${onTable}/${view.phase}`
@@ -64,7 +65,7 @@ export function usePlay(view: AnyView, onPlay: (card: Card) => void): { raised: 
   return {
     raised: id ? [id] : [],
     tap(card) {
-      if (!confirmPlay || id === card.id) {
+      if ((!confirmPlay && !risky.includes(card.id)) || id === card.id) {
         setRaised(null)
         onPlay(card)
       } else setRaised({ id: card.id, at: now })

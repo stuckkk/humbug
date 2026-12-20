@@ -8,13 +8,15 @@ interface HandProps {
   label: string
   /** Cards that can be chosen now; null when nothing is asked of the hand. */
   usable: ReadonlySet<string> | null
+  /** Cards that should not be played, but can be. */
+  risky?: readonly string[]
   raised: readonly string[]
   isTrump?(card: Card): boolean
   onCard(card: Card): void
 }
 
 /** The viewer's cards in a slight fan; a very full hand takes two rows. */
-export function Hand({ cards, label, usable, raised, isTrump, onCard }: HandProps) {
+export function Hand({ cards, label, usable, risky = [], raised, isTrump, onCard }: HandProps) {
   const [ref, { width }] = useElementSize<HTMLDivElement>()
   const low = useMediaQuery('(max-height: 520px)')
   const roomy = width > 700 && !low
@@ -36,12 +38,13 @@ export function Hand({ cards, label, usable, raised, isTrump, onCard }: HandProp
           const at = (i % perRow) - (inRow - 1) / 2
           const bend = roomy ? 1 : 0.6
           const isUsable = usable?.has(card.id) ?? false
+          const isOpen = isUsable || (!!usable && risky.includes(card.id))
           return (
             <button
               key={card.id}
               type="button"
-              className={cx(styles.card, usable && !isUsable && styles.blocked, isUsable && styles.usable, raised.includes(card.id) && styles.raised)}
-              aria-disabled={!isUsable}
+              className={cx(styles.card, usable && !isUsable && styles.blocked, isOpen && styles.usable, raised.includes(card.id) && styles.raised)}
+              aria-disabled={!isOpen}
               aria-pressed={raised.includes(card.id)}
               style={{
                 width: w,
@@ -51,7 +54,7 @@ export function Hand({ cards, label, usable, raised, isTrump, onCard }: HandProp
                 rotate: `${rows === 1 ? at * 1.1 * bend : 0}deg`,
                 zIndex: i,
               }}
-              onClick={() => isUsable && onCard(card)}
+              onClick={() => isOpen && onCard(card)}
             >
               <CardFace card={card} mark={isTrump?.(card) ? 'var(--spot)' : undefined} />
             </button>

@@ -156,7 +156,7 @@ export function useSession(): Session {
             }
             // Someone else was faster, or our own move was still on its way (Durak throw-ins,
             // confirming a round): the next view shows it.
-            if (msg.code === 'NOT_NOW' || msg.code === 'CANNOT_ADD' || msg.code === 'NO_SUCH_CARD') break
+            if (msg.code === 'NOT_NOW' || msg.code === 'CANNOT_ADD' || msg.code === 'CANNOT_CALL' || msg.code === 'NO_SUCH_CARD') break
             setError({ code: msg.code, at: Date.now() })
             break
         }

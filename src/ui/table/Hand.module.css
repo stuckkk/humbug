@@ -50,6 +50,11 @@
   translate: 0 -18px;
 }
 
+/* A bluff about to be played. */
+.blocked.raised::after {
+  display: none;
+}
+
 .raised::before {
   content: '';
   position: absolute;

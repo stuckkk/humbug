@@ -1,100 +1,62 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BotLevel } from '../core/game'
 import { GAME_IDS, type GameId } from '../core/ids'
-import { gameOf } from '../games/registry'
 import { roomFromUrl, type Session } from '../network/useSession'
-import { Choice, LanguageToggle } from './Controls'
+import { LanguageToggle } from './Controls'
 import { Dialog } from './Dialog'
 import styles from './Home.module.css'
-import type { RawOptions } from './options'
-import { OptionsEditor } from './OptionsEditor'
 import { PosterArt } from './PosterArt'
+import { loadSetup } from './setup'
 import { AllRules, SettingsForm } from './Sheets'
-import { cx, readStored, writeStored } from './util'
+import { readStored, writeStored } from './util'
 
-interface Setup {
-  options: RawOptions
-  level: BotLevel
-  seats: number
-}
-
-/** The last setup used for a game, checked against what is possible. */
-function loadSetup(game: GameId): Setup {
-  const g = gameOf(game)
-  const s = readStored<Partial<Setup>>(`humbug-setup-${game}`, {})
-  const seats = Math.min(g.maxSeats, Math.max(g.minSeats, Number.isInteger(s.seats) ? s.seats! : g.defaultSeats))
-  return { options: g.normalizeOptions(s.options ?? {}, seats) as RawOptions, level: s.level === 'sharp' ? 'sharp' : 'relaxed', seats }
-}
+/** What happens once the name is known: open a table, or join one by code or invite link. */
+type Plan = GameId | 'join' | 'invite'
 
 export function Home({ session }: { session: Session }) {
   const { t } = useTranslation()
   const [name, setName] = useState(() => readStored('humbug-name', ''))
   const [code, setCode] = useState(roomFromUrl)
-  const invited = !!roomFromUrl()
-  const [inviteOpen, setInviteOpen] = useState(invited)
+  const [asking, setAsking] = useState<Plan | null>(() => (roomFromUrl() ? 'invite' : null))
   const [seenError, setSeenError] = useState(session.error)
-  const [setup, setSetup] = useState<{ game: GameId; s: Setup } | null>(null)
   const [sheet, setSheet] = useState<'rules' | 'settings' | null>(null)
-  const [nameMissing, setNameMissing] = useState(false)
-  const nameInput = useRef<HTMLInputElement>(null)
-  const inviteName = useRef<HTMLInputElement>(null)
+  const askedName = useRef<HTMLInputElement>(null)
 
   // A failed join shows its message; drop back to the start page.
   if (session.error !== seenError) {
     setSeenError(session.error)
-    if (session.error) setInviteOpen(false)
+    if (session.error) setAsking(null)
   }
   useEffect(() => {
     // After showModal(), which would otherwise focus the close button.
-    if (inviteOpen) inviteName.current?.focus()
-  }, [inviteOpen])
+    if (asking) askedName.current?.focus()
+  }, [asking])
 
-  const ready = (): boolean => {
-    if (name.trim()) {
-      writeStored('humbug-name', name.trim())
-      return true
+  const go = (plan: Plan) => {
+    if (!name.trim()) return setAsking(plan)
+    writeStored('humbug-name', name.trim())
+    if (plan === 'join' || plan === 'invite') {
+      if (code.length === 5) session.send({ type: 'join', roomId: code, name })
+      return
     }
-    setNameMissing(true)
-    setSetup(null)
-    nameInput.current?.focus()
-    return false
+    const { options, level, seats } = loadSetup(plan)
+    session.send({ type: 'create', name, game: plan, options, bots: { level, seats } })
   }
-  const changeName = (v: string) => {
-    setName(v)
-    setNameMissing(false)
-  }
-  const create = (game: GameId, s: Setup, solo: boolean) => {
-    if (!ready()) return
-    writeStored(`humbug-setup-${game}`, s)
-    session.send({ type: 'create', name, game, options: s.options, solo: solo ? { level: s.level, seats: s.seats } : undefined })
-  }
-  const join = (e: React.FormEvent) => {
+  const submit = (plan: Plan) => (e: React.FormEvent) => {
     e.preventDefault()
-    if (ready() && code.length === 5) session.send({ type: 'join', roomId: code, name })
+    go(plan)
   }
-  const change = (patch: Partial<Setup>) =>
-    setSetup(cur => {
-      if (!cur) return cur
-      const s = { ...cur.s, ...patch }
-      return { game: cur.game, s: { ...s, options: gameOf(cur.game).normalizeOptions(s.options, s.seats) as RawOptions } }
-    })
-  const g = setup && gameOf(setup.game)
+  const joining = asking === 'join' || asking === 'invite'
 
   return (
     <div className={styles.page}>
       <header className={styles.top}>
         <h1 className={styles.logo}>{t('app.title')}</h1>
-        <label className={cx(styles.name, nameMissing && styles.missing)}>
+        <label className={styles.name}>
           <span className="visually-hidden">{t('home.yourName')}</span>
-          <input ref={nameInput} value={name} maxLength={20} autoComplete="nickname" placeholder={t('home.yourName')} aria-invalid={nameMissing} aria-describedby="name-hint" onChange={e => changeName(e.target.value)} />
-          {nameMissing && (
-            <span id="name-hint" role="alert" className={styles.hint}>
-              {t('home.nameFirst')}
-            </span>
-          )}
+          <input value={name} maxLength={20} autoComplete="nickname" placeholder={t('home.yourName')} onChange={e => setName(e.target.value)} />
         </label>
-        <form className={styles.join} onSubmit={join}>
+        <form className={styles.join} onSubmit={submit('join')}>
           <input aria-label={t('home.code')} value={code} maxLength={5} placeholder={t('home.code')} autoComplete="off" onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))} />
           <button type="submit" className="btn" disabled={code.length < 5}>
             {t('home.join')}
@@ -118,62 +80,37 @@ export function Home({ session }: { session: Session }) {
             <div className={styles.caption}>
               <h2 id={`poster-${game}`}>{t(`games.${game}`)}</h2>
               <p>{t(`home.about.${game}`)}</p>
-              <div className={styles.actions}>
-                <button type="button" className="btn btn-main" onClick={() => create(game, loadSetup(game), true)}>
-                  {t('home.playBots')}
-                </button>
-                <button type="button" className="btn" onClick={() => setSetup({ game, s: loadSetup(game) })}>
-                  {t('home.setup')}
-                </button>
-              </div>
+              <button type="button" className={`btn btn-main ${styles.play}`} aria-describedby={`poster-${game}`} onClick={() => go(game)}>
+                {t('home.play')}
+              </button>
             </div>
           </section>
         ))}
       </main>
 
-      <div data-game={setup?.game}>
-        <Dialog open={!!setup} title={setup ? t('setup.title', { game: t(`games.${setup.game}`) }) : ''} onClose={() => setSetup(null)}>
-          {setup && g && (
-            <>
-              {g.maxSeats > g.minSeats && (
-                <Choice
-                  label={t('setup.seats')}
-                  value={setup.s.seats}
-                  options={Array.from({ length: g.maxSeats - g.minSeats + 1 }, (_, i) => ({ value: g.minSeats + i, label: String(g.minSeats + i) }))}
-                  onChange={seats => change({ seats })}
-                />
-              )}
-              <Choice label={t('setup.botLevel')} value={setup.s.level} options={(['relaxed', 'sharp'] as const).map(l => ({ value: l, label: t(`levels.${l}`) }))} onChange={level => change({ level })} />
-              <OptionsEditor game={setup.game} options={setup.s.options} onChange={options => change({ options })} />
-              <div className={styles.setupActions}>
-                <button type="button" className="btn btn-main" onClick={() => create(setup.game, setup.s, true)}>
-                  {t('home.playBots')}
-                </button>
-                <button type="button" className="btn" onClick={() => create(setup.game, setup.s, false)}>
-                  {t('setup.openTable')}
-                </button>
-              </div>
-            </>
-          )}
-        </Dialog>
-      </div>
       <Dialog open={sheet !== null} title={sheet === 'rules' ? t('rules.title') : t('settings.title')} onClose={() => setSheet(null)}>
         {sheet === 'rules' ? <AllRules /> : <SettingsForm />}
       </Dialog>
-      <Dialog open={inviteOpen && invited} title={t('home.inviteTitle')} onClose={() => setInviteOpen(false)}>
-        <form className={styles.invite} onSubmit={join}>
-          <p>
-            {t('home.code')} <strong>{code}</strong>
-          </p>
-          <label>
-            {t('home.yourName')}
-            <input ref={inviteName} value={name} maxLength={20} autoComplete="nickname" placeholder={t('home.namePlaceholder')} onChange={e => changeName(e.target.value)} />
-          </label>
-          <button type="submit" className="btn btn-main" disabled={!name.trim() || code.length < 5}>
-            {t('home.join')}
-          </button>
-        </form>
-      </Dialog>
+      <div data-game={asking && !joining ? asking : undefined}>
+        <Dialog open={asking !== null} title={asking === 'invite' ? t('home.inviteTitle') : t('home.nameTitle')} onClose={() => setAsking(null)}>
+          {asking && (
+            <form className={styles.ask} onSubmit={submit(asking)}>
+              {joining && (
+                <p>
+                  {t('home.code')} <strong>{code}</strong>
+                </p>
+              )}
+              <label>
+                {t('home.yourName')}
+                <input ref={askedName} value={name} maxLength={20} autoComplete="nickname" placeholder={t('home.namePlaceholder')} onChange={e => setName(e.target.value)} />
+              </label>
+              <button type="submit" className="btn btn-main" disabled={!name.trim() || (joining && code.length < 5)}>
+                {t(joining ? 'home.join' : 'home.play')}
+              </button>
+            </form>
+          )}
+        </Dialog>
+      </div>
     </div>
   )
 }

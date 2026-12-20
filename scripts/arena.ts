@@ -1,5 +1,5 @@
 /**
- * Lets Sharp and Relaxed bots play each other: `npx tsx scripts/arena.ts skat 100 [first seed]`.
+ * Lets Sharp and Relaxed bots play each other: `npx tsx scripts/arena.ts skat 100 [first seed] [seats] [options as JSON]`.
  * Prints the average score per round of each level and how the games went.
  */
 import { performance } from 'node:perf_hooks'
@@ -14,6 +14,7 @@ const id = (process.argv[2] ?? 'skat') as GameId
 const sessions = Number(process.argv[3] ?? 50)
 const from = Number(process.argv[4] ?? 0)
 const seats = Number(process.argv[5] ?? gameOf(id).defaultSeats)
+const options: unknown = JSON.parse(process.argv[6] ?? '{}')
 
 // Time every Sharp decision.
 const module = gameOf(id)
@@ -33,7 +34,7 @@ const tally = (key: string, n = 1) => (stats[key] = (stats[key] ?? 0) + n)
 
 for (let i = 0; i < sessions; i++) {
   const level = (seat: number): BotLevel => ((seat + i) % 2 ? 'sharp' : 'relaxed')
-  const { state } = playSession(id, seats, {}, from + i, level)
+  const { state } = playSession(id, seats, options, from + i, level)
   const { history, scores } = module.viewFor(state, 0) as BaseView
   scores.forEach((s, seat) => {
     sum[level(seat)] += s

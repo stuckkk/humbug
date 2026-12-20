@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import styles from './App.module.css'
+import { holdMusic } from './audio/music'
 import { useSession } from './network/useSession'
 import { GameScreen } from './ui/GameScreen'
 import { Home } from './ui/Home'
@@ -10,6 +12,8 @@ export default function App() {
   const { t } = useTranslation()
   const { room, view, seatId } = session
   const inRoom = !!room && room.seats.some(s => s.id === seatId)
+
+  useEffect(() => (inRoom ? holdMusic() : undefined), [inRoom])
 
   let screen
   if ((!session.connected && !inRoom) || session.restoring) {
