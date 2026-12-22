@@ -8,6 +8,8 @@ import { RoomManager, type Connection, type RoomManagerOptions } from './roomMan
 
 const MAX_PAYLOAD_BYTES = 16 * 1024
 const HEARTBEAT_MS = 30_000
+/** Built files under /assets/ have a fingerprint in their name; everything else is checked for a newer version. */
+const KEEP_ASSETS = 'public,max-age=31536000,immutable'
 
 export interface GameServer {
   http: Server
@@ -32,7 +34,16 @@ export function createGameServer(options: ServerOptions = {}): GameServer {
   const { staticDir = path.resolve(process.cwd(), 'dist'), trustProxy = false, ...roomOptions } = options
   const rooms = new RoomManager(roomOptions)
   // Without a build (`npm run dev:server`) there is nothing to serve; Vite does that then.
-  const serveStatic = existsSync(staticDir) ? sirv(staticDir, { single: true, etag: true }) : null
+  const serveStatic = existsSync(staticDir)
+    ? sirv(staticDir, {
+        single: true,
+        etag: true,
+        maxAge: 0,
+        setHeaders: (res, pathname) => {
+          if (/^\/assets\/.+\.\w+$/.test(pathname)) res.setHeader('Cache-Control', KEEP_ASSETS)
+        },
+      })
+    : null
   const http = createServer((req, res) => {
     if ((req.url ?? '').split('?')[0] === '/healthz') {
       res.writeHead(200, { 'Content-Type': 'text/plain' })

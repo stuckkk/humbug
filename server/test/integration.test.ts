@@ -1,4 +1,7 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { WebSocket } from 'ws'
 import type { GameId } from '../../src/core/ids'
@@ -265,5 +268,25 @@ describe('game server', () => {
     c.send({ type: 'action', action: { type: 'declare', declaration: 1, discard: {} } })
     c.send({ type: 'action', action: { type: 'constructor' } })
     await c.until(() => c.errors.length === 9, 'refusals')
+  })
+})
+
+describe('files', () => {
+  it('has browsers check the page for a new version, but keep files with a fingerprint', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'humbug-'))
+    mkdirSync(path.join(dir, 'assets'))
+    writeFileSync(path.join(dir, 'index.html'), '<p>page</p>')
+    writeFileSync(path.join(dir, 'assets', 'index-abc.js'), '1')
+    const files = createGameServer({ staticDir: dir })
+    try {
+      await new Promise<void>(resolve => files.http.listen(0, resolve))
+      const get = (at: string) => fetch(`http://localhost:${(files.http.address() as AddressInfo).port}${at}`)
+      for (const at of ['/', '/?room=ABCDE', '/index.html']) expect((await get(at)).headers.get('cache-control')).toBe('public,max-age=0,must-revalidate')
+      expect((await get('/assets/index-abc.js')).headers.get('cache-control')).toContain('immutable')
+      expect((await get('/assets/index-old.js')).status).toBe(404)
+    } finally {
+      await files.close()
+      rmSync(dir, { recursive: true })
+    }
   })
 })
