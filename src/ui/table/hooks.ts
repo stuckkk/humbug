@@ -4,10 +4,9 @@ import { play } from '../../audio/sound'
 import type { Card } from '../../core/cards'
 import type { AnyView } from '../../games/registry'
 import { getSettings, useSettings } from '../../settings/clientSettings'
-import { isMyTurn, isOver, progress } from './turns'
-
-/** Shorter than the server's pause after a trick (`trickPauseMs`). */
-const LINGER_MS = 1000
+import { LINGER_MS, soundsBetween } from './cues'
+import { direction } from './places'
+import { isMyTurn, progress } from './turns'
 
 /** True for a moment after a trick is complete, while it stays on the table for everyone to see. */
 export function useLinger(view: AnyView): boolean {
@@ -27,24 +26,16 @@ export function useLinger(view: AnyView): boolean {
 export function useCues(view: AnyView): void {
   const { t } = useTranslation()
   const mine = isMyTurn(view)
-  const { cleared, onTable } = progress(view)
-  const now = { cleared, onTable, mine, over: isOver(view), round: view.round, notice: view.notice?.n ?? 0 }
-  const last = useRef(now)
-  const best = Math.max(...view.scores)
-  const won = view.phase === 'gameOver' && view.scores[view.seat] === best
+  const last = useRef<AnyView | null>(null)
 
   useEffect(() => {
     const before = last.current
-    last.current = now
-    if (now.over && !before.over) play(won ? 'win' : 'round')
-    else if (now.cleared > before.cleared && now.round === before.round) play('trick')
-    else if (now.onTable > before.onTable) play('card')
-    if (now.notice > before.notice && view.notice?.code.startsWith('bluff')) play('call')
-    if (now.mine && !before.mine) {
-      play('turn')
-      if (getSettings().vibrate && document.visibilityState === 'visible') navigator.vibrate?.(40)
+    last.current = view
+    for (const { cue, after, seat, cards } of soundsBetween(before, view)) {
+      play(cue, { after, cards, pan: seat === null ? 0 : direction(seat, view.seat, view.scores.length).x })
     }
-  })
+    if (before && mine && !isMyTurn(before) && getSettings().vibrate && document.visibilityState === 'visible') navigator.vibrate?.(40)
+  }, [view, mine])
 
   useEffect(() => {
     const title = t('app.title')
