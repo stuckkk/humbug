@@ -1,0 +1,39 @@
+.final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: auto;
+  width: min(100%, 560px);
+}
+
+.print {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+  animation: print 0.9s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+/* The sheet comes out of the press from the top. */
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 -14px;
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--deep);
+}

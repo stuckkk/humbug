@@ -13,6 +13,7 @@ leave their imprint on the table.
 Bots come in two levels: *Relaxed* plays by rules of thumb, *Sharp* plays the unseen cards through
 many times before it moves. Both see only what a person in their seat would be sent.
 After each round you can go through it again card by card, with all hands open.
+A session ends with a printed sheet: the course of the scores and a title for everyone, to be saved as an image.
 German and English can be switched at any time. Background music in six styles (calm, jazz club, bossa nova, gypsy swing, lo-fi, film noir), five pieces each, can be switched on at the
 table; the browser makes it up as it plays, so there are no sound files.
 
@@ -85,5 +86,5 @@ npx tsx scripts/arena.ts skat 100    # Sharp against Relaxed
 - `src/games/<game>`: rules, engine, view, bots and tests; no UI, no network
 - `src/audio`: sound effects and music, all made in the browser: `themes/` holds the written pieces, `arrange.ts` turns
   them into whole arrangements, `compose.ts` makes up the calm music, `instruments.ts` plays the notes, `music.ts` schedules them
-- `src/ui`: shared screens and table; what differs per game is in `src/ui/games`
+- `src/ui`: shared screens and table; what differs per game is in `src/ui/games`, the final sheet and its titles in `src/ui/final`
 - `src/network`, `server/src`: protocol, rooms, reconnects and bot timing; contains no game rules

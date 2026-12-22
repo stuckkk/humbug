@@ -23,9 +23,9 @@ function Rays() {
 }
 
 /** The woodcut of each game: the two-headed queen, the jack with the skat, the fool. */
-export function PosterArt({ game, className }: { game: GameId; className?: string }) {
+export function PosterArt({ game, className, place }: { game: GameId; className?: string; /** Within another drawing. */ place?: { x: number; y: number; width: number; height: number } }) {
   return (
-    <svg viewBox="-60 -92 120 94" className={className} aria-hidden preserveAspectRatio="xMidYMax meet" overflow="visible">
+    <svg viewBox="-60 -92 120 94" className={className} {...place} aria-hidden preserveAspectRatio="xMidYMax meet" overflow="visible">
       <Rays />
       {game === 'doppelkopf' && (
         <g>

@@ -4,6 +4,7 @@ import type { AnyAction, AnyView } from '../games/registry'
 import type { Session } from '../network/useSession'
 import { SuitIcon } from './cards/Pip'
 import { Dialog } from './Dialog'
+import { FinalSheet } from './final/FinalSheet'
 import styles from './GameScreen.module.css'
 import { DokoTable } from './games/DokoTable'
 import { DurakTable } from './games/DurakTable'
@@ -51,6 +52,24 @@ function Summary({ view, session, name, onLook }: { view: AnyView; session: Sess
   const best = Math.max(...view.scores)
   const winners = view.scores.flatMap((s, i) => (s === best ? [name(i)] : []))
   const waiting = view.ready.filter(r => !r).length
+  const [printed, setPrinted] = useState(false)
+  const again = final && isHost && (
+    <button type="button" className="btn" onClick={() => session.send({ type: 'newGame' })}>
+      {t('summary.again')}
+    </button>
+  )
+  if (final && printed) {
+    return (
+      <div className={styles.veil}>
+        <FinalSheet view={view} name={name}>
+          {again}
+          <button type="button" className="btn" onClick={() => setPrinted(false)}>
+            {t('final.back')}
+          </button>
+        </FinalSheet>
+      </div>
+    )
+  }
   return (
     <div className={styles.veil}>
       <section className={`sheet ${styles.summary}`} aria-live="polite">
@@ -66,11 +85,12 @@ function Summary({ view, session, name, onLook }: { view: AnyView; session: Sess
               {view.ready[view.seat] ? t('summary.waiting', { count: waiting }) : t('summary.next')}
             </button>
           )}
-          {final && isHost && (
-            <button type="button" className="btn btn-main" onClick={() => session.send({ type: 'newGame' })}>
-              {t('summary.again')}
+          {final && (
+            <button type="button" className="btn btn-main" onClick={() => setPrinted(true)}>
+              {t('final.open')}
             </button>
           )}
+          {again}
           {final && !isHost && <p>{t('summary.waitHost', { name: room.seats.find(s => s.id === room.hostId)?.name ?? '?' })}</p>}
           {replayOf(view) && (
             <button type="button" className="btn" onClick={onLook}>
