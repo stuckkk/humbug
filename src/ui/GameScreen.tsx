@@ -11,6 +11,8 @@ import { RoundResult } from './games/Results'
 import { dokoGameName, skatGameName } from './games/names'
 import { SkatTable } from './games/SkatTable'
 import { MusicButton } from './MusicButton'
+import { replayOf } from './replay/replay'
+import { ReplayScreen } from './replay/ReplayScreen'
 import { RulesText, SettingsForm } from './Sheets'
 import { useCues, useLinger } from './table/hooks'
 import { ScoreSheet } from './table/Scores'
@@ -70,9 +72,11 @@ function Summary({ view, session, name, onLook }: { view: AnyView; session: Sess
             </button>
           )}
           {final && !isHost && <p>{t('summary.waitHost', { name: room.seats.find(s => s.id === room.hostId)?.name ?? '?' })}</p>}
-          <button type="button" className="btn" onClick={onLook}>
-            {t('summary.look')}
-          </button>
+          {replayOf(view) && (
+            <button type="button" className="btn" onClick={onLook}>
+              {t('summary.look')}
+            </button>
+          )}
         </div>
       </section>
     </div>
@@ -106,7 +110,8 @@ export function GameScreen({ session }: { session: Session }) {
 
   const name = (seat: number) => room.seats[seat]?.name ?? '?'
   const over = isOver(view)
-  const showSummary = over && !lingering && looking !== view.round
+  const replaying = over && !lingering && looking === view.round
+  const showSummary = over && !lingering && !replaying
   const ctx: TableContext = {
     room,
     isHost: room.hostId === session.seatId,
@@ -115,13 +120,7 @@ export function GameScreen({ session }: { session: Session }) {
     replaceWithBot: seat => session.send({ type: 'replaceWithBot', seatId: room.seats[seat].id }),
     lingering,
     // Nothing is asked of anyone while the last trick lies there or the result is shown.
-    after: !over ? null : lingering || showSummary ? (
-      ' '
-    ) : (
-      <button type="button" className="btn btn-main" onClick={() => setLooking(null)}>
-        {t('summary.show')}
-      </button>
-    ),
+    after: over ? ' ' : null,
   }
 
   // Redeals and similar events, shown for a few seconds.
@@ -159,9 +158,10 @@ export function GameScreen({ session }: { session: Session }) {
         </nav>
       </header>
 
-      {view.game === 'doppelkopf' && <DokoTable view={view} ctx={ctx} />}
-      {view.game === 'skat' && <SkatTable view={view} ctx={ctx} />}
-      {view.game === 'durak' && <DurakTable view={view} ctx={ctx} />}
+      {replaying && <ReplayScreen view={view} name={name} onClose={() => setLooking(null)} />}
+      {!replaying && view.game === 'doppelkopf' && <DokoTable view={view} ctx={ctx} />}
+      {!replaying && view.game === 'skat' && <SkatTable view={view} ctx={ctx} />}
+      {!replaying && view.game === 'durak' && <DurakTable view={view} ctx={ctx} />}
 
       {notice && notice.n > hidden && (
         <p className={cx(styles.notice, notice.code.startsWith('bluff') && styles.above)} role="status">

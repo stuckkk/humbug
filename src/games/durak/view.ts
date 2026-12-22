@@ -12,6 +12,7 @@ export function viewFor(state: DurakState, seat: number): DurakView {
       if (targets.length) canDefend[c.id] = targets
     }
   }
+  const over = state.phase === 'roundEnd' || state.phase === 'gameOver'
   // Who still could add a card is not shown: it would tell what they hold. Nor is which card is a bluff.
   return {
     game: 'durak',
@@ -39,6 +40,7 @@ export function viewFor(state: DurakState, seat: number): DurakView {
     known: state.known,
     lastBout: state.lastBout,
     bouts: state.bouts,
+    log: over ? (state.log ?? []) : null,
     canAttack: attackCards(state, seat).map(c => c.id),
     canBluff: bluffCards(state, seat).map(c => c.id),
     canCall: callableCards(state, seat).map(c => c.id),

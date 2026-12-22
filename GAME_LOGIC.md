@@ -10,6 +10,8 @@ Skatordnung (ISkO) for Skat. There is no official rulebook for Durak.
 - A session has a fixed number of rounds, set by the host. Seating is shuffled at the start.
 - The first dealer is random; the deal then moves one seat clockwise, unless noted.
 - After each round everyone confirms before the next deal; bots confirm at once.
+- Once a round is over all its cards are open: everyone can look at the starting hands and go through
+  the tricks (in Durak: the bouts, with the hands at the start of each) until the next deal.
 - Highest total wins the session; equal totals share a place.
 
 ## 2. Doppelkopf (4 seats, `src/games/doppelkopf/`)
@@ -214,5 +216,7 @@ Points where groups differ. They work as described above and are easy to change.
 9. **Bluffing in Durak:** decided are who may call and that only the card goes back. Still to confirm:
    the ban on bluffing lasts until the next deal, a wrong caller is out for this attack only, and the
    defender cannot bluff.
-10. **Memory:** the app shows only the last trick, but the data sent to a browser includes all cards
+10. **Memory:** during a round the app shows only the last trick, but the data sent to a browser includes all cards
    already played face up, because bots use the same data.
+11. **Open cards after the round:** everyone sees all hands, also those of a lost Null that ended early.
+   Cards that were bluffs in Durak are not marked.

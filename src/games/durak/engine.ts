@@ -31,6 +31,7 @@ export function createGame(seats: number, options: DurakOptions, seed: number): 
     known: [],
     lastBout: null,
     bouts: 0,
+    log: [],
     notice: null,
     bluffs: [],
     caught: Array(seats).fill(false),
@@ -62,6 +63,7 @@ function deal(state: DurakState): void {
   state.known = state.hands.map(h => (rest.length === 0 ? h.filter(c => c.id === state.trumpCard.id) : []))
   state.lastBout = null
   state.bouts = 0
+  state.log = []
   state.untouched = true
   state.caught = Array(n).fill(false)
   const previous = state.history[state.history.length - 1]
@@ -182,6 +184,11 @@ function settle(state: DurakState): void {
   const cards = state.table.flatMap(p => (p.defense ? [p.attack, p.defense] : [p.attack]))
   state.lastBout = { pairs: state.table, defender, taken: state.taking }
   state.bouts += 1
+  // Everyone's own cards on the table go back in thought. Beating only starts once nobody passes on any more.
+  state.log?.push({
+    ...state.lastBout,
+    hands: state.hands.map((h, s) => [...h, ...state.table.flatMap(p => [...(p.by === s ? [p.attack] : []), ...(p.defense && s === defender ? [p.defense] : [])])]),
+  })
   if (state.taking) {
     state.hands[defender].push(...cards)
     state.known[defender].push(...cards)

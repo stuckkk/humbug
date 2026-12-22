@@ -135,6 +135,7 @@ function imagine(view: DurakView, random: () => number): DurakState | null {
     known: view.handCounts.map(() => []),
     lastBout: null,
     bouts: 0,
+    log: null,
     notice: null,
     bluffs: [],
     caught: [],

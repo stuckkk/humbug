@@ -444,8 +444,24 @@
     "winners": "{{names}} win",
     "again": "Back to the table",
     "waitHost": "{{name}} reopens the table",
-    "look": "Look at the cards",
+    "look": "Replay the round",
     "show": "Show the result"
+  },
+  "replay": {
+    "title": "Replay of the round",
+    "start": "The starting hands",
+    "startPoverty": "The hands after the exchange",
+    "trick": "Trick {{n}} of {{total}}",
+    "tricks": "Tricks",
+    "bout": "Attack {{n}} of {{total}}",
+    "bouts": "Attacks",
+    "takes_one": "{{name}} takes {{count}} point",
+    "takes_other": "{{name}} takes {{count}} points",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "back": "Back",
+    "nextCard": "Next card",
+    "nextBout": "Next attack"
   },
   "scores": {
     "title": "Scores",

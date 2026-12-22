@@ -444,8 +444,24 @@
     "winners": "{{names}} gewinnen",
     "again": "Zurück zum Tisch",
     "waitHost": "{{name}} öffnet den Tisch wieder",
-    "look": "Karten ansehen",
+    "look": "Runde ansehen",
     "show": "Abrechnung zeigen"
+  },
+  "replay": {
+    "title": "Runde zum Nachsehen",
+    "start": "Die Karten am Anfang",
+    "startPoverty": "Die Karten nach dem Tausch",
+    "trick": "Stich {{n}} von {{total}}",
+    "tricks": "Stiche",
+    "bout": "Angriff {{n}} von {{total}}",
+    "bouts": "Angriffe",
+    "takes_one": "{{name}} bekommt {{count}} Auge",
+    "takes_other": "{{name}} bekommt {{count}} Augen",
+    "points_one": "{{count}} Auge",
+    "points_other": "{{count}} Augen",
+    "back": "Zurück",
+    "nextCard": "Nächste Karte",
+    "nextBout": "Nächster Angriff"
   },
   "scores": {
     "title": "Punktestand",

@@ -1,0 +1,227 @@
+.replay {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: 'board hands' minmax(0, 1fr) 'controls hands' auto / minmax(0, 1fr) min(44%, 520px);
+}
+
+.board {
+  grid-area: board;
+  position: relative;
+  min-height: 0;
+  margin: 0 16px;
+}
+
+.cards {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.who {
+  position: absolute;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* The open hands lie on a darker strip beside the table, below it on phones. */
+.hands {
+  grid-area: hands;
+  min-height: 0;
+  padding: 12px 20px;
+  background: var(--deep);
+  overflow-y: auto;
+}
+
+.hands ul {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 14px;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hands p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--on-block-2);
+  font-size: 0.9rem;
+}
+
+.hands strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--on-block);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hands p span {
+  flex: none;
+}
+
+.points {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  height: 57px;
+}
+
+/* Only the upper part of each card shows: that is where rank and suit are. */
+.mini,
+.skat {
+  position: relative;
+  height: 57px;
+  overflow: hidden;
+}
+
+.card {
+  position: absolute;
+  top: 9px;
+  transition:
+    top 0.15s,
+    filter 0.15s;
+}
+
+/* Dimmed, not see-through: the cards overlap. */
+.gone {
+  filter: brightness(0.42) saturate(0.5);
+}
+
+.now {
+  top: 2px;
+}
+
+.now::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 5px;
+  background: var(--spot);
+}
+
+.now svg {
+  position: relative;
+}
+
+.skat {
+  display: flex;
+  gap: 6px;
+  padding: 9px 2px 0;
+}
+
+.skat span {
+  flex: none;
+  width: 46px;
+  height: 69px;
+}
+
+.controls {
+  grid-area: controls;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 18px;
+}
+
+.controls p {
+  font-weight: 600;
+  text-align: center;
+}
+
+.chapters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapters button {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 4px;
+  border: 1.5px solid var(--edge);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--on-block-2);
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapters .past {
+  background: var(--lift);
+  color: var(--on-block);
+}
+
+.chapters [aria-current] {
+  background: var(--spot);
+  border-color: var(--spot);
+  color: var(--ink);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .replay {
+    grid-template: 'board' minmax(180px, 1fr) 'hands' auto 'controls' auto / minmax(0, 1fr);
+    overflow-y: auto;
+  }
+
+  /* With many players the hands scroll, so that the buttons stay in place. */
+  .hands {
+    padding: 8px 12px;
+  }
+
+  .hands ul {
+    gap: 5px;
+  }
+
+  .mini,
+  .skat,
+  .none {
+    height: 45px;
+  }
+
+  .controls {
+    gap: 7px;
+    padding: 8px 8px 12px;
+  }
+
+  .buttons {
+    gap: 6px;
+  }
+
+  .buttons button {
+    padding-inline: 8px;
+    font-size: 0.88rem;
+  }
+
+  .chapters {
+    gap: 3px;
+  }
+
+  .chapters button {
+    min-width: 27px;
+  }
+}

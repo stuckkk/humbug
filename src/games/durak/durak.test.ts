@@ -222,8 +222,12 @@ describe('sessions played by bots', () => {
     for (let seed = 0; seed < 30; seed++) {
       playSession('durak', 2 + (seed % 5), { ...randomOptions(DEFAULT_OPTIONS, random), rounds: 2 }, seed, undefined, x => {
         const s = x as DurakState
+        // Once a round is over its cards are open.
+        if (s.phase !== 'playing') return
         for (let seat = 0; seat < s.hands.length; seat++) {
-          const text = JSON.stringify(viewFor(s, seat))
+          const view = viewFor(s, seat)
+          if (view.log !== null) throw new Error('the bouts are open too early')
+          const text = JSON.stringify(view)
           const open = new Set([...s.known.flat().map(c => c.id), s.trumpCard.id])
           const hidden = [...s.stock, ...s.hands.filter((_, i) => i !== seat).flat()].filter(c => !open.has(c.id))
           for (const c of hidden) if (text.includes(`"${c.id}"`)) throw new Error(`seat ${seat} sees ${c.id}`)

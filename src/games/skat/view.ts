@@ -32,6 +32,7 @@ export function viewFor(state: SkatState, seat: number): SkatView {
     canKontra: canKontra(state, seat),
     canRe: canRe(state, seat),
     skat: over || ownDiscard ? state.skat : null,
+    leftover: over ? state.hands : null,
     trick: state.trick,
     tricks: state.tricks,
     legal: playable(state, seat).map(c => c.id),

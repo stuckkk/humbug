@@ -117,6 +117,8 @@ export interface SkatView extends BaseView {
   canRe: boolean
   /** The viewer's own put-away cards; everyone's after the round. */
   skat: Card[] | null
+  /** By seat, once the round is over: cards that were not played because a lost Null ends early. */
+  leftover: Card[][] | null
   trick: Play[]
   tricks: CompletedTrick[]
   legal: string[]

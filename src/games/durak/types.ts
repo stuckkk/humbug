@@ -24,6 +24,11 @@ export interface Bout {
   taken: boolean
 }
 
+/** A bout together with what everyone held when it began. */
+export interface LoggedBout extends Bout {
+  hands: Card[][]
+}
+
 export type DurakPhase = 'playing' | 'roundEnd' | 'gameOver'
 
 export interface DurakRecord extends BaseRecord {
@@ -60,6 +65,8 @@ export interface DurakState extends BaseState {
   known: Card[][]
   lastBout: Bout | null
   bouts: number
+  /** The bouts of this round, for looking at them afterwards. Secret until then; null in games bots imagine. */
+  log: LoggedBout[] | null
   notice: BaseView['notice']
   /** Added cards on the table that were not allowed. Secret: never part of a view. */
   bluffs: string[]
@@ -98,6 +105,8 @@ export interface DurakView extends BaseView {
   known: Card[][]
   lastBout: Bout | null
   bouts: number
+  /** Every bout with all hands, once the round is over. */
+  log: LoggedBout[] | null
   /** Cards the viewer may attack with or add now. */
   canAttack: string[]
   /** Cards the viewer could only add as a bluff. */

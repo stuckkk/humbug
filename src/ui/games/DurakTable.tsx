@@ -14,7 +14,7 @@ import { cx } from '../util'
 import styles from './Durak.module.css'
 
 /** Attack cards with what beat them, the stock and the trump. */
-function Battlefield({ view, pairs, targets, onTarget, outcome }: { view: DurakView; pairs: Pair[]; targets: readonly string[]; onTarget(id: string): void; outcome: string | null }) {
+export function Battlefield({ view, pairs, targets, onTarget, outcome }: { view: DurakView; pairs: Pair[]; targets: readonly string[]; onTarget(id: string): void; outcome: string | null }) {
   const { t } = useTranslation()
   const { width, height, narrow, low } = use(SizeContext)
   // The stock stands left of the cards; on phones above them.

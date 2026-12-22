@@ -45,7 +45,7 @@ function Badges({ list }: { list: Badge[] }) {
 }
 
 /** Grain of the printing block: a few long carved lines. */
-function Grain() {
+export function Grain() {
   const line = (y: number, i: number) => `M0 ${y}C200 ${y + 14 * Math.sin(i)} 420 ${y - 16 * Math.cos(i * 1.7)} 600 ${y + 8 * Math.sin(i * 2.3)}S880 ${y + 18 * Math.cos(i)} 1000 ${y}`
   return (
     <svg className={styles.grain} viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden>
@@ -56,7 +56,7 @@ function Grain() {
   )
 }
 
-function Sun() {
+export function Sun() {
   return (
     <svg className={styles.sun} viewBox="-50 -50 100 100" aria-hidden>
       {Array.from({ length: 24 }, (_, i) => {

@@ -191,6 +191,7 @@ describe('sessions played by bots', () => {
         if (s.phase === 'roundEnd' || s.phase === 'gameOver') return
         for (let seat = 0; seat < s.hands.length; seat++) {
           const text = JSON.stringify({ ...viewFor(s, seat), history: [] })
+          if (viewFor(s, seat).leftover !== null) throw new Error('the hands are open too early')
           const knowsSkat = seat === s.declarer && s.declaration && !s.declaration.hand
           const hidden = [...s.hands.flatMap((h, i) => (i === seat || (s.declaration?.ouvert && i === s.declarer) ? [] : h)), ...(knowsSkat ? [] : s.skat)]
           for (const c of hidden) if (text.includes(`"${c.id}"`)) throw new Error(`seat ${seat} sees ${c.id} in ${s.phase}`)
