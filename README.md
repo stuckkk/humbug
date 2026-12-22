@@ -64,8 +64,8 @@ the link or code of a table can join it until the game starts.
 | `PORT` | 8080 | HTTP and WebSocket port |
 | `SNAPSHOT_FILE` | none | Save running games here on shutdown, restore them on start |
 | `TRUST_PROXY` | 0 | 1: take the client address from `X-Forwarded-For` |
-| `BOT_DELAY_MS` | 900 | Pause before each bot move |
-| `TRICK_PAUSE_MS` | 1600 | Pause after a completed trick |
+| `BOT_DELAY_MS` | 650 | Time a bot takes for a card, thinking included; bids are quicker |
+| `TRICK_PAUSE_MS` | 1250 | Pause after a completed trick |
 | `MAX_ROOMS` | 200 | Tables open at the same time |
 | `ROOM_IDLE_MS` | 7200000 | Remove a table after this long with nobody connected |
 

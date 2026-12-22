@@ -46,8 +46,8 @@ export interface RoomManagerOptions extends BotPacing {
 }
 
 export const DEFAULT_ROOM_OPTIONS: RoomManagerOptions = {
-  botDelayMs: 900,
-  trickPauseMs: 1600,
+  botDelayMs: 650,
+  trickPauseMs: 1250,
   idleTimeoutMs: 2 * 60 * 60 * 1000,
   maxRooms: 200,
 }
@@ -414,11 +414,13 @@ export class RoomManager {
     const game = gameOf(room.gameId)
     const bot = nextBot(game, room.state, room.members.map(m => m.bot), this.options)
     if (!bot) return
-    room.botTimer = setTimeout(() => {
+    const { state } = room
+    const start = performance.now()
+    // Every change of the state comes back here and cancels the timer, so the move still fits when its time comes.
+    const move = (action: { type: string } | null) => {
       room.botTimer = null
-      if (!room.state || !this.rooms.has(room.id)) return
-      const action = game.chooseBotAction(game.viewFor(room.state, bot.seat), bot.level, Math.random)
-      const result = action && game.apply(room.state, bot.seat, action)
+      if (room.state !== state || !this.rooms.has(room.id)) return
+      const result = action ? game.apply(state, bot.seat, action) : null
       if (!result?.ok) {
         console.error(`${room.gameId} bot move rejected`, action, result)
         return
@@ -426,6 +428,11 @@ export class RoomManager {
       room.state = result.state
       this.broadcast(room)
       this.scheduleBots(room)
-    }, bot.delay)
+    }
+    // Thinking happens during the pause, after everyone was sent the last move.
+    room.botTimer = setTimeout(() => {
+      const action = game.chooseBotAction(game.viewFor(state, bot.seat), bot.level, Math.random)
+      room.botTimer = setTimeout(move, Math.max(0, bot.delay - (performance.now() - start)), action)
+    }, 0)
   }
 }

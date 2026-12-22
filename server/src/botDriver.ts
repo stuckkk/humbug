@@ -2,7 +2,7 @@ import type { BaseState, BotLevel } from '../../src/core/game'
 import type { AnyGame } from '../../src/games/registry'
 
 export interface BotPacing {
-  /** Pause before a bot move, so people can follow what happens. */
+  /** From one move to the bot's next, thinking included, so people can follow what happens. */
   botDelayMs: number
   /** Pause after cards were cleared from the table, so everyone sees who took them. */
   trickPauseMs: number
@@ -19,7 +19,7 @@ export function nextBot(
     const level = bots[seat]
     if (!level) continue
     if (state.phase === 'roundEnd') return { seat, level, delay: Math.min(200, pacing.botDelayMs) }
-    return { seat, level, delay: game.justCleared(state) ? pacing.trickPauseMs : pacing.botDelayMs }
+    return { seat, level, delay: game.justCleared(state) ? pacing.trickPauseMs : pacing.botDelayMs * game.pace(state) }
   }
   return null
 }

@@ -6,7 +6,8 @@ import type { AnyView } from '../../games/registry'
 import { getSettings, useSettings } from '../../settings/clientSettings'
 import { isMyTurn, isOver, progress } from './turns'
 
-const LINGER_MS = 1300
+/** Shorter than the server's pause after a trick (`trickPauseMs`). */
+const LINGER_MS = 1000
 
 /** True for a moment after a trick is complete, while it stays on the table for everyone to see. */
 export function useLinger(view: AnyView): boolean {

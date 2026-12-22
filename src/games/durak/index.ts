@@ -18,4 +18,6 @@ export const durak: GameModule<DurakState, DurakView, DurakAction, DurakOptions>
   viewFor,
   chooseBotAction,
   justCleared: s => s.phase === 'playing' && s.table.length === 0 && s.bouts > 0,
+  // People need time to call a bluff before the card is beaten.
+  pace: s => (s.options.bluffing && s.table.some(p => !p.defense) ? 1.4 : 1),
 }

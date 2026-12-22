@@ -53,6 +53,11 @@ export interface GameModule<S extends BaseState, V extends BaseView, A extends {
   chooseBotAction(view: V, level: BotLevel, random: () => number): A | null
   /** True right after cards were cleared from the table, when people need a moment to look. */
   justCleared(state: S): boolean
+  /**
+   * How long a bot waits now, compared with an ordinary card (1). Only from what everyone can see:
+   * a quick answer must not tell that a bot had no choice.
+   */
+  pace(state: S): number
 }
 
 /** Seats still to confirm at the end of a round. */

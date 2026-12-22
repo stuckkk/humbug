@@ -18,4 +18,5 @@ export const skat: GameModule<SkatState, SkatView, SkatAction, SkatOptions> = {
   viewFor,
   chooseBotAction,
   justCleared: s => s.phase === 'playing' && s.trick.length === 0 && s.tricks.length > 0,
+  pace: s => (s.phase === 'bidding' ? 0.7 : 1),
 }

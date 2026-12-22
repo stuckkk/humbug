@@ -18,4 +18,5 @@ export const doppelkopf: GameModule<DokoState, DokoView, DokoAction, DokoOptions
   viewFor,
   chooseBotAction,
   justCleared: s => s.phase === 'playing' && s.trick.length === 0 && s.tricks.length > 0,
+  pace: s => (s.phase === 'reservations' ? 0.7 : 1),
 }
