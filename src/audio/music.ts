@@ -1,7 +1,7 @@
 import { getSettings, onSettingsChange, type ClientSettings, type MusicStyle } from '../settings/clientSettings'
 import { audioContext } from './context'
 import { buildRoom, playNote } from './instruments'
-import { musicSection, tempoOf } from './styles'
+import { musicSection } from './styles'
 
 const AHEAD_S = 1
 const TICK_MS = 200
@@ -14,7 +14,6 @@ interface Player {
 }
 
 function startPlayer(ac: AudioContext, style: MusicStyle, volume: number): Player {
-  const beat = 60 / tempoOf(style)
   const seed = Math.floor(Math.random() * 2 ** 31)
   const master = ac.createGain()
   master.gain.value = 0
@@ -23,15 +22,16 @@ function startPlayer(ac: AudioContext, style: MusicStyle, volume: number): Playe
   const room = buildRoom(ac, master)
 
   let index = 0
-  let { notes: queue, beats } = musicSection(style, seed, index)
+  let { notes: queue, beats, tempo } = musicSection(style, seed, index)
   let sectionStart = ac.currentTime + 0.2
   const tick = () => {
     const now = ac.currentTime
     for (;;) {
       if (!queue.length) {
-        sectionStart += beats * beat
-        ;({ notes: queue, beats } = musicSection(style, seed, ++index))
+        sectionStart += (beats * 60) / tempo
+        ;({ notes: queue, beats, tempo } = musicSection(style, seed, ++index))
       }
+      const beat = 60 / tempo
       const at = sectionStart + queue[0].at * beat
       if (at > now + AHEAD_S) return
       // The page was held up (a sleeping laptop): go on from here instead of rushing after the beat.

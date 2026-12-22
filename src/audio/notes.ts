@@ -17,6 +17,8 @@ export interface Note {
 export interface Section {
   notes: Note[]
   beats: number
+  /** Beats per minute. */
+  tempo: number
 }
 
 export const play = (voice: Voice, gain: number, at: number, length: number, ...pitches: number[]): Note[] => pitches.map(midi => ({ at, length, midi, voice, gain }))

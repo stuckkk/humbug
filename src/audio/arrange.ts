@@ -224,13 +224,58 @@ export const voiced = (line: readonly Tone[], voice: Voice, gain: number): Note[
 export type Part = 'intro' | 'a' | 'a2' | 'b' | 'end'
 export type Role = 'intro' | 'head' | 'solo' | 'end'
 
+/** Chords and melody. */
+export interface Written {
+  chords: string
+  melody: string
+}
+
+export type Form = readonly (readonly [Part, Role])[]
+
 export interface Tune {
-  /** Chords and melody of each part; `a2` is the A part with its closing bars. */
-  parts: Record<'a' | 'a2' | 'b', { chords: string; melody: string }>
+  /** `a2` is the A part with its closing bars. */
+  parts: Record<'a' | 'a2' | 'b', Written>
   intro: string
   /** The last chord rings out. */
   end: string
+  /** What sets this piece apart from the others of its style. */
+  tempo?: number
+  form?: Form
+  /** Who plays the written melody. */
+  voice?: keyof typeof LEADS
+  /** Softer: the rhythm section holds back. */
+  soft?: boolean
+  /** Volume against the other pieces, to make up for fewer or quieter instruments. */
+  level?: number
 }
+
+/** Instruments that can carry a melody, and how loud they are to sound alike. */
+const LEADS = { vibes: 0.15, rhodes: 0.15, nylon: 0.24, steel: 0.25, twang: 0.2, flute: 0.105, clarinet: 0.1, trumpet: 0.1 } as const
+
+/** A part with other last bars. */
+export function closing(part: Written, chords: string, melody: string): Written {
+  const swap = (text: string, tail: string) => [...text.split('|').slice(0, -tail.split('|').length), tail].map(s => s.trim()).join(' | ')
+  return { chords: swap(part.chords, chords), melody: swap(part.melody, melody) }
+}
+
+/** Theme, a full round of solos, theme and solo again: for the quicker pieces. */
+export const LONG_FORM: Form = [
+  ['intro', 'intro'],
+  ['a', 'head'], ['a2', 'head'], ['b', 'head'], ['a2', 'head'],
+  ['a', 'solo'], ['a2', 'solo'], ['b', 'solo'], ['a2', 'solo'],
+  ['b', 'head'], ['a2', 'head'],
+  ['a', 'solo'], ['a2', 'solo'],
+  ['b', 'head'], ['a2', 'head'],
+  ['end', 'end'],
+]
+
+/** One short solo in the middle: for the slow ones. */
+export const SHORT_FORM: Form = [
+  ['intro', 'intro'],
+  ['a', 'head'], ['a2', 'head'], ['b', 'head'], ['a2', 'head'],
+  ['a', 'solo'], ['b', 'head'], ['a2', 'head'],
+  ['end', 'end'],
+]
 
 export interface Moment {
   part: Part
@@ -243,6 +288,7 @@ export interface Moment {
   progress: number
   /** Which time round within the piece, for swapping instruments. */
   turn: number
+  soft: boolean
   random: () => number
 }
 
@@ -256,7 +302,7 @@ export interface Theme {
   fine?: boolean
   tunes: Tune[]
   /** A piece from start to end. */
-  form: [Part, Role][]
+  form: Form
   /** Silence after a piece, in bars. */
   pause: number
   /** Rhythm section. */
@@ -276,15 +322,31 @@ function swung(at: number, theme: Theme): number {
   return (whole + g) * unit
 }
 
+const formOf = (theme: Theme, written: Tune): Form => written.form ?? theme.form
+
+/** Which piece a section belongs to. All pieces are heard before the first one returns, in an order that depends on the seed. */
+export function locate(theme: Theme, seed: number, index: number): { piece: number; step: number; written: Tune } {
+  const n = theme.tunes.length
+  // Steps of any size visit every piece, since there are five.
+  const stride = 1 + (Math.floor(seed / n) % Math.max(1, n - 1))
+  const tuneOf = (piece: number) => theme.tunes[(seed + (piece % n) * stride) % n]
+  const cycle = theme.tunes.reduce((sum, t) => sum + formOf(theme, t).length, 0)
+  let piece = Math.floor(index / cycle) * n
+  let step = index % cycle
+  while (step >= formOf(theme, tuneOf(piece)).length) step -= formOf(theme, tuneOf(piece++)).length
+  return { piece, step, written: tuneOf(piece) }
+}
+
+const DRUMS: ReadonlySet<Voice> = new Set<Voice>(['kick', 'snare', 'rim', 'hat', 'ride', 'brush', 'swish', 'shaker'])
+
 /** One section of an endless row of pieces: the same numbers always give the same notes. */
 export function sectionOf(theme: Theme, seed: number, index: number): Section {
-  const piece = Math.floor(index / theme.form.length)
-  const step = index % theme.form.length
-  const written = theme.tunes[(seed + piece) % theme.tunes.length]
-  const [part, role] = theme.form[step]
+  const { piece, step, written } = locate(theme, seed, index)
+  const form = formOf(theme, written)
+  const [part, role] = form[step]
   const source = (p: Part) => chart(p === 'intro' || p === 'end' ? written[p] : written.parts[p].chords)
   const chords = source(part)
-  const following = theme.form[step + 1]
+  const following = form[step + 1]
   const random = randomFrom((seed * 31 + index * 15485863 + 7) >>> 0)
   const bars = chords.reduce((n, c) => Math.max(n, c.at + c.beats), 0) / BAR
   const moment: Moment = {
@@ -293,8 +355,9 @@ export function sectionOf(theme: Theme, seed: number, index: number): Section {
     chords,
     next: following ? source(following[0])[0] : chords[chords.length - 1],
     bars,
-    progress: step / (theme.form.length - 1),
-    turn: piece + theme.form.slice(1, step + 1).filter(([, r], i) => r !== theme.form[i][1]).length,
+    progress: step / (form.length - 1),
+    turn: piece + form.slice(1, step + 1).filter(([, r], i) => r !== form[i][1]).length,
+    soft: written.soft ?? false,
     random,
   }
   let line: Tone[] = []
@@ -303,19 +366,22 @@ export function sectionOf(theme: Theme, seed: number, index: number): Section {
     line = moment.progress > 0.5 ? loosen(melody, chords, random) : melody
   } else if (role === 'solo') line = solo(chords, bars * BAR, theme.soloing(moment), random)
   const beats = bars * BAR
-  const notes = [...theme.backing(moment), ...theme.lead(single(line), moment)]
+  // Some solos begin with the drummer sitting out.
+  const quiet = role === 'solo' && random() < 0.35 ? beats / 2 : 0
+  const lead = role === 'head' && written.voice ? voiced(single(line), written.voice, LEADS[written.voice]) : theme.lead(single(line), moment)
+  const notes = [...theme.backing(moment).filter(n => n.at >= quiet || !DRUMS.has(n.voice)), ...lead]
     .map(n => {
       // Nobody is exactly on time or equally loud twice.
       const at = swung(n.at, theme) + (random() - 0.5) * 0.024
-      return { ...n, at: Math.min(beats - 0.01, Math.max(0, at)), gain: n.gain * theme.level * (0.88 + random() * 0.24) }
+      return { ...n, at: Math.min(beats - 0.01, Math.max(0, at)), gain: n.gain * theme.level * (written.level ?? 1) * (0.88 + random() * 0.24) }
     })
     .sort((a, b) => a.at - b.at)
-  return { notes, beats: beats + (part === 'end' ? theme.pause * BAR : 0) }
+  return { notes, beats: beats + (part === 'end' ? theme.pause * BAR : 0), tempo: written.tempo ?? theme.tempo }
 }
 
 /** Seconds from the first note of a piece to the end of its last chord. */
-export function pieceSeconds(theme: Theme, seed = 0): number {
-  let beats = -theme.pause * BAR
-  for (let i = 0; i < theme.form.length; i++) beats += sectionOf(theme, seed, i).beats
-  return (beats * 60) / theme.tempo
+export function pieceSeconds(theme: Theme, tune: number): number {
+  const only = { ...theme, tunes: [theme.tunes[tune]] }
+  const sections = formOf(theme, theme.tunes[tune]).map((_, i) => sectionOf(only, 0, i))
+  return ((sections.reduce((n, s) => n + s.beats, 0) - theme.pause * BAR) * 60) / sections[0].tempo
 }

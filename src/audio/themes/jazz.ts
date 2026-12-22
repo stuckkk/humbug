@@ -1,5 +1,26 @@
-import { from, voiced, voicings, walk, type Theme } from '../arrange'
+import { closing, from, voiced, voicings, walk, LONG_FORM, SHORT_FORM, type Theme, type Written } from '../arrange'
 import { hits, play } from '../notes'
+
+const ballad: Written = {
+  chords: 'Ebmaj7 | Cm7 | Fm7 | Bb7 | Gm7 | C7b9 | Fm7 | Bb7',
+  melody:
+    'g4:3 bf4:1 d5:4 | c5:3 bf4:1 g4:4 | af4:3 c5:1 ef5:4 | d5:3 c5:1 bf4:4 |' +
+    'bf4:3 d5:1 f5:4 | e5:3 df5:1 c5:4 | -:2 af4:1 c5:1 ef5:3 c5:1 | d5:4 f4:2 bf4:2',
+}
+
+const minor: Written = {
+  chords: 'Cm7 | Cm7 | Fm7 | Fm7 | Dm7b5 | G7b9 | Cm7 | Dm7b5 G7b9',
+  melody:
+    '-:1 g4:1 c5:1 ef5:2 c5:1 g4:2 | -:1 g4:1 bf4:1 c5:5 | -:1 c5:1 f5:1 af5:2 f5:1 c5:2 | -:1 c5:1 ef5:1 f5:5 |' +
+    'af5:3 f5:1 d5:4 | b4:1 d5:1 f5:1 af5:2 f5:1 d5:2 | ef5:3 d5:1 c5:4 | -:4 d5:1 c5:1 b4:1 g4:1',
+}
+
+const bright: Written = {
+  chords: 'Bb6 | G7b9 | Cm7 | F7 | Dm7 | G7b9 | Cm7 F7 | Bb6',
+  melody:
+    'f5:2 d5:1 bf4:1 g4:1 bf4:3 | af4:1 b4:1 d5:1 f5:3 d5:2 | ef5:2 c5:1 bf4:1 g4:1 c5:3 | a4:1 c5:1 ef5:1 g5:3 f5:2 |' +
+    'f5:3 d5:1 a4:4 | b4:3 d5:1 f5:4 | ef5:2 c5:2 a4:1 c5:1 ef5:2 | d5:3 bf4:5',
+}
 
 /** A quartet in a small club: vibraphone and electric piano take turns over a walking bass. */
 export const jazz: Theme = {
@@ -63,8 +84,56 @@ export const jazz: Theme = {
         },
       },
     },
+    // A ballad in E flat, trumpet and brushes.
+    {
+      tempo: 72, form: SHORT_FORM, voice: 'trumpet', soft: true, level: 1.32,
+      intro: 'Ebmaj7 Cm7 | Fm7 Bb7 | Ebmaj7 Cm7 | Fm7 Bb7',
+      end: 'Fm7 Bb7 | Ebmaj7 | Ebmaj7',
+      parts: {
+        a: ballad,
+        a2: closing(ballad, 'Fm7 Bb7 | Ebmaj7', 'af4:2 c5:2 d5:2 f5:2 | ef5:8'),
+        b: {
+          chords: 'Abmaj7 | Abmaj7 | Gm7 | C7b9 | Fm7 | Fm7 | Bb7 | Bb7',
+          melody:
+            'ef5:5 c5:1 af4:2 | g5:3 ef5:1 c5:4 | d5:5 bf4:1 g4:2 | bf4:3 df5:1 e5:4 |' +
+            'f5:5 ef5:1 c5:2 | af4:3 c5:1 ef5:4 | d5:3 f5:1 af5:4 | f5:3 d5:1 bf4:4',
+        },
+      },
+    },
+    // A quick riff in C minor.
+    {
+      tempo: 152, form: LONG_FORM,
+      intro: 'Cm7 | Cm7 | Dm7b5 | G7b9',
+      end: 'Dm7b5 G7b9 | Cm7 | Cm7',
+      parts: {
+        a: minor,
+        a2: closing(minor, 'Cm7 | Cm7', 'c5:2 g4:2 c5:4 | -:8'),
+        b: {
+          chords: 'Fm7 | Bb7 | Ebmaj7 | Ebmaj7 | Am7b5 | D7b9 | Dm7b5 | G7b9',
+          melody:
+            'af4:1 c5:1 ef5:1 g5:3 f5:1 ef5:1 | d5:4 f5:2 d5:2 | g4:1 bf4:1 d5:1 f5:3 ef5:1 d5:1 | bf4:6 -:2 |' +
+            'c5:1 ef5:1 g5:1 a5:3 g5:1 ef5:1 | fs5:4 ef5:2 c5:2 | af4:1 c5:1 d5:1 f5:3 d5:1 c5:1 | b4:6 -:2',
+        },
+      },
+    },
+    // Clarinet in B flat, with a bridge from the swing years.
+    {
+      tempo: 144, form: LONG_FORM, voice: 'clarinet',
+      intro: 'Bb6 G7b9 | Cm7 F7 | Bb6 G7b9 | Cm7 F7',
+      end: 'Cm7 F7 | Bb6 | Bb6',
+      parts: {
+        a: bright,
+        a2: closing(bright, 'Cm7 F7 | Bb6', 'ef5:2 c5:2 a4:2 f4:2 | bf4:4 -:4'),
+        b: {
+          chords: 'D7 | D7 | G7 | G7 | C7 | C7 | F7 | F7',
+          melody:
+            'fs4:1 a4:1 c5:1 e5:3 d5:1 c5:1 | a4:3 fs4:5 | b4:1 d5:1 f5:1 a5:3 g5:1 f5:1 | d5:3 b4:5 |' +
+            'e5:1 g5:1 bf5:1 a5:3 g5:1 e5:1 | c5:3 g4:5 | ef5:3 c5:1 a4:4 | c5:1 d5:1 ef5:1 e5:1 f5:4',
+        },
+      },
+    },
   ],
-  backing: ({ chords, next, role, bars, progress, random }) => {
+  backing: ({ chords, next, role, bars, progress, soft, random }) => {
     const beats = bars * 4
     const comp = voicings(chords, 54)
     if (role === 'end') {
@@ -75,6 +144,20 @@ export const jazz: Theme = {
         ...hits('ride', 0.09, 4),
         ...hits('kick', 0.12, 4),
       ]
+    }
+    if (soft) {
+      // Two long bass notes to the bar, held chords, and brushes instead of the cymbal.
+      const out = chords.flatMap((c, i) => {
+        const root = from(33, c.root)
+        const fifth = root + c.tones[2] > 46 ? root + c.tones[2] - 12 : root + c.tones[2]
+        return [
+          ...play('upright', 0.3, c.at, 1.8, root),
+          ...(c.beats === 4 ? play('upright', 0.26, c.at + 2, 1.7, random() < 0.7 ? fifth : root) : []),
+          ...comp[i].flatMap((p, k) => play('rhodes', 0.05, c.at + k * 0.06, c.beats * 0.9, p)),
+        ]
+      })
+      for (let bar = 0; bar < bars; bar++) out.push(...hits('swish', 0.05, bar * 4, bar * 4 + 2), ...hits('brush', 0.04, bar * 4 + 1, bar * 4 + 3), ...(bar % 4 === 3 ? hits('ride', 0.03, bar * 4 + 3.5) : []))
+      return out
     }
     const out = voiced(walk(chords, next, 31, random), 'upright', 0.3)
     // Off-beat chords, a different pattern every other bar.
@@ -96,5 +179,5 @@ export const jazz: Theme = {
     const piano = turn % 2 === 0
     return role === 'solo' && piano ? voiced(line.map(n => ({ ...n, length: n.length * 0.95 })), 'rhodes', 0.13) : voiced(line, 'vibes', 0.15)
   },
-  soloing: ({ turn }) => (turn % 2 === 0 ? { low: 62, high: 84 } : { low: 65, high: 86 }),
+  soloing: ({ turn, soft }) => ({ calm: soft, ...(turn % 2 === 0 ? { low: 62, high: 84 } : { low: 65, high: 86 }) }),
 }

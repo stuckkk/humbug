@@ -1,5 +1,26 @@
-import { from, voiced, voicings, type Theme } from '../arrange'
+import { closing, from, voiced, voicings, SHORT_FORM, type Theme, type Written } from '../arrange'
 import { hits, play } from '../notes'
+
+const window: Written = {
+  chords: 'Gm9 | C13 | Fmaj9 | Dm9 | Gm9 | A7b9 | Dm9 | Dm9',
+  melody:
+    '-:2 d5:1 f5:1 a5:3 f5:1 | e5:5 d5:1 c5:2 | -:2 c5:1 e5:1 g5:3 e5:1 | f5:3 d5:5 |' +
+    '-:2 bf4:1 d5:1 f5:3 d5:1 | cs5:3 bf4:1 g4:4 | a4:8 | -:8',
+}
+
+const tram: Written = {
+  chords: 'Amaj9 | G#m7 | F#m9 | B13 | Amaj9 | G#m7 | C#m9 | C#m9',
+  melody:
+    'e5:3 cs5:3 b4:2 | ds5:3 b4:5 | cs5:3 a4:3 gs4:2 | b4:6 -:2 |' +
+    'e5:3 cs5:3 e5:2 | fs5:3 ds5:1 b4:4 | gs4:3 b4:1 cs5:4 | -:8',
+}
+
+const embers: Written = {
+  chords: 'Fm9 | Fm9 | Dbmaj9 | Eb13 | Fm9 | Fm9 | Dbmaj9 | C7b9',
+  melody:
+    'c5:4 af4:2 g4:2 | -:2 af4:1 c5:1 ef5:4 | f5:3 ef5:1 c5:4 | bf4:6 -:2 |' +
+    'c5:4 af4:2 g4:2 | -:2 c5:1 ef5:1 g5:4 | f5:3 ef5:1 af4:4 | g4:6 -:2',
+}
 
 /** Rain on the window, a worn record: warm electric piano over slow drums. */
 export const lofi: Theme = {
@@ -63,8 +84,56 @@ export const lofi: Theme = {
         },
       },
     },
+    // Flute in D minor.
+    {
+      tempo: 72, voice: 'flute', level: 0.87,
+      intro: 'Bbmaj9 | Am7 | Gm9 | C13',
+      end: 'Gm9 A7b9 | Dm9 | Dm9',
+      parts: {
+        a: window,
+        a2: closing(window, 'A7b9 | Dm9 | Dm9', 'cs5:3 e5:1 g4:4 | f4:3 a4:5 | -:8'),
+        b: {
+          chords: 'Bbmaj9 | Am7 | Gm9 | C13 | Bbmaj9 | Am7 D7b9 | Gm9 | C13',
+          melody:
+            'd5:3 f5:1 a5:4 | g5:3 e5:1 c5:4 | bf4:3 d5:1 f5:4 | e5:3 d5:1 bf4:4 |' +
+            'd5:3 c5:1 a4:4 | c5:2 e5:2 ef5:2 c5:2 | bf4:8 | -:8',
+        },
+      },
+    },
+    // A little brighter, in A: the first tram of the day.
+    {
+      tempo: 84, form: SHORT_FORM,
+      intro: 'Amaj9 | G#m7 | F#m9 | B13',
+      end: 'F#m9 B13 | Emaj9 | Emaj9',
+      parts: {
+        a: tram,
+        a2: closing(tram, 'G#m7 | C#m9 | C#m9', 'ds5:3 b4:1 gs4:4 | cs5:8 | -:8'),
+        b: {
+          chords: 'F#m9 | G#m7 | Amaj9 | B13 | F#m9 | G#m7 | Amaj9 | B13',
+          melody:
+            '-:2 a4:1 cs5:1 e5:3 cs5:1 | -:2 b4:1 ds5:1 fs5:3 ds5:1 | -:2 cs5:1 e5:1 gs5:3 e5:1 | fs5:3 ds5:1 cs5:4 |' +
+            'a4:3 gs4:1 cs5:4 | b4:3 ds5:1 gs4:4 | a4:3 b4:1 e5:4 | ds5:6 -:2',
+        },
+      },
+    },
+    // Dark and slow in F minor, a trumpet two rooms away.
+    {
+      tempo: 66, voice: 'trumpet', soft: true,
+      intro: 'Fm9 | Fm9 | Dbmaj9 | C7b9',
+      end: 'Dbmaj9 C7b9 | Fm9 | Fm9',
+      parts: {
+        a: embers,
+        a2: closing(embers, 'Dbmaj9 C7b9 | Fm9', 'f5:2 ef5:2 e5:2 c5:2 | f4:3 af4:5'),
+        b: {
+          chords: 'Bbm9 | Eb13 | Abmaj9 | Dbmaj9 | Bbm9 | C7b9 | Fm9 | Fm9',
+          melody:
+            'df5:3 f5:1 af5:4 | g5:3 f5:1 ef5:4 | c5:3 ef5:1 g5:4 | f5:3 ef5:1 c5:4 |' +
+            'bf4:3 df5:1 f5:4 | e5:3 df5:1 bf4:4 | af4:3 g4:1 c5:4 | -:8',
+        },
+      },
+    },
   ],
-  backing: ({ chords, role, bars, progress, random }) => {
+  backing: ({ chords, role, bars, progress, soft, random }) => {
     const beats = bars * 4
     const keys = voicings(chords, 53)
     // The record crackles all the way through.
@@ -88,6 +157,11 @@ export const lofi: Theme = {
       // The drums drop out for the last bar of a section now and then.
       if (bar === bars - 1 && random() < 0.5) {
         out.push(...hits('kick', 0.3, b), ...hits('snare', 0.06, b + 3, b + 3.5, b + 3.75))
+        continue
+      }
+      if (soft) {
+        // Half as many beats: the snare only answers once a bar.
+        out.push(...hits('kick', 0.28, b, b + 1.75), ...hits('rim', 0.09, b + 2), ...hits('hat', 0.03, b, b + 1, b + 2, b + 3))
         continue
       }
       out.push(...hits('kick', 0.32, b, b + 2.5), ...hits('snare', 0.13, b + 1, b + 3))

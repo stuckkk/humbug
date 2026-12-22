@@ -13,7 +13,7 @@ leave their imprint on the table.
 Bots come in two levels: *Relaxed* plays by rules of thumb, *Sharp* plays the unseen cards through
 many times before it moves. Both see only what a person in their seat would be sent.
 After each round you can go through it again card by card, with all hands open.
-German and English can be switched at any time. Background music in six styles (calm, jazz club, bossa nova, gypsy swing, lo-fi, film noir) can be switched on at the
+German and English can be switched at any time. Background music in six styles (calm, jazz club, bossa nova, gypsy swing, lo-fi, film noir), five pieces each, can be switched on at the
 table; the browser makes it up as it plays, so there are no sound files.
 
 The rules in full, including the points where groups differ: [GAME_LOGIC.md](GAME_LOGIC.md).
