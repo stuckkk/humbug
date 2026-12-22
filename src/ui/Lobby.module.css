@@ -79,6 +79,54 @@
   line-height: 1;
 }
 
+.share {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* On a phone a long label breaks, so that the code stays beside the QR code. */
+.share button {
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.qr {
+  width: 148px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.qr:hover {
+  background: #fff;
+}
+
+.qr svg,
+.bigQr svg {
+  display: block;
+  width: 100%;
+}
+
+/* As large as fits, so that it can be scanned from across the table. */
+.bigQr {
+  width: min(100%, 100dvh - 190px);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.bigQr strong {
+  margin-left: 0.3em;
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+}
+
 .invite input {
   flex: 1 1 100%;
   padding: 0.35em 0.7em;

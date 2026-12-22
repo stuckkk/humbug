@@ -29,7 +29,8 @@ npm start            # http://localhost:8080
 ```
 
 On startup the server prints its addresses on your network; friends on the same network open that
-address. "Play" opens a table with bots already seated: deal at once, or send the invite link first.
+address. "Play" opens a table with bots already seated: deal at once, or send the invite link first,
+or have friends scan the QR code beside it.
 Whoever joins takes over a bot's seat.
 
 After a new build, restart the server: it reads the list of files once at startup.

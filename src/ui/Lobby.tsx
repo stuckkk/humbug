@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GAME_IDS, type GameId } from '../core/ids'
 import { gameOf } from '../games/registry'
@@ -10,15 +10,19 @@ import { MusicButton } from './MusicButton'
 import type { RawOptions } from './options'
 import { OptionsEditor } from './OptionsEditor'
 import { PosterArt } from './PosterArt'
+import { qrCode } from './qr'
+import { QrImage } from './QrImage'
 import { loadSetup, saveSetup } from './setup'
 import { RulesText, SettingsForm } from './Sheets'
 
+const isLocal = (url: URL) => ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+
 /** The link others can open. On the server's own machine "localhost" is useless to them. */
-function inviteLink(roomId: string, lanHost: string | null): string {
+function inviteLink(roomId: string, lanHost: string | null): URL {
   const url = new URL(location.href)
-  if (lanHost && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) url.hostname = lanHost
+  if (lanHost && isLocal(url)) url.hostname = lanHost
   url.search = `?room=${roomId}`
-  return url.toString()
+  return url
 }
 
 /** The table before the cards are dealt: the same for a game against bots and one with friends. */
@@ -31,9 +35,13 @@ export function Lobby({ session }: { session: Session }) {
   const missing = Math.max(0, game.minSeats - room.seats.length)
   const free = game.maxSeats - room.seats.length
   const botLevel = room.seats.findLast(s => s.bot)?.bot
-  const link = inviteLink(room.id, session.lanHost)
+  const url = inviteLink(room.id, session.lanHost)
+  const link = url.toString()
+  // Without a network the link only works on this machine, so there is nothing to scan.
+  const scannable = !isLocal(url)
+  const qr = useMemo(() => (scannable ? qrCode(link) : null), [scannable, link])
   const [copied, setCopied] = useState(false)
-  const [sheet, setSheet] = useState<'rules' | 'settings' | null>(null)
+  const [sheet, setSheet] = useState<'rules' | 'settings' | 'qr' | null>(null)
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link)
@@ -125,11 +133,18 @@ export function Lobby({ session }: { session: Session }) {
         <div className={styles.invite}>
           <h2>{t('lobby.invite')}</h2>
           <p>{t(botLevel ? 'lobby.inviteBots' : 'lobby.inviteHint')}</p>
-          <span>{t('lobby.code')}</span>
-          <strong>{room.id}</strong>
-          <button type="button" className="btn btn-small" onClick={() => void copy()}>
-            {copied ? t('lobby.copied') : t('lobby.copyLink')}
-          </button>
+          {qr && (
+            <button type="button" className={styles.qr} title={t('lobby.enlargeQr')} onClick={() => setSheet('qr')}>
+              <QrImage code={qr} label={t('lobby.enlargeQr')} />
+            </button>
+          )}
+          <div className={styles.share}>
+            <span>{t('lobby.code')}</span>
+            <strong>{room.id}</strong>
+            <button type="button" className="btn btn-small" onClick={() => void copy()}>
+              {copied ? t('lobby.copied') : t('lobby.copyLink')}
+            </button>
+          </div>
           <input readOnly value={link} aria-label={t('lobby.copyLink')} onFocus={e => e.target.select()} />
         </div>
       </section>
@@ -140,8 +155,17 @@ export function Lobby({ session }: { session: Session }) {
         <OptionsEditor game={room.game} options={room.options as RawOptions} disabled={!isHost} onChange={options => session.send({ type: 'setOptions', options })} />
       </section>
 
-      <Dialog open={sheet !== null} title={sheet === 'rules' ? t(`games.${room.game}`) : t('settings.title')} onClose={() => setSheet(null)}>
-        {sheet === 'rules' ? <RulesText game={room.game} /> : <SettingsForm />}
+      <Dialog open={sheet !== null} title={sheet === 'rules' ? t(`games.${room.game}`) : sheet === 'qr' ? t('lobby.scan') : t('settings.title')} onClose={() => setSheet(null)}>
+        {sheet === 'rules' && <RulesText game={room.game} />}
+        {sheet === 'settings' && <SettingsForm />}
+        {sheet === 'qr' && qr && (
+          <div className={styles.bigQr}>
+            <QrImage code={qr} label={t('lobby.qr')} />
+            <p>
+              {t('lobby.code')} <strong>{room.id}</strong>
+            </p>
+          </div>
+        )}
       </Dialog>
     </div>
   )

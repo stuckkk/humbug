@@ -63,8 +63,11 @@
     "free_one": "{{count}} Platz frei",
     "free_other": "{{count}} Plätze frei",
     "invite": "Mit Freunden spielen",
-    "inviteBots": "Schick ihnen den Link. Wer beitritt, übernimmt den Platz eines Bots.",
-    "inviteHint": "Schick ihnen den Link oder sag ihnen den Code."
+    "inviteBots": "Schick ihnen den Link oder lass sie den QR-Code scannen. Wer beitritt, übernimmt den Platz eines Bots.",
+    "inviteHint": "Schick ihnen den Link, lass sie den QR-Code scannen oder sag ihnen den Tischcode.",
+    "qr": "QR-Code des Einladungslinks",
+    "enlargeQr": "QR-Code größer zeigen",
+    "scan": "Scannen und mitspielen"
   },
   "options": {
     "doppelkopf": {

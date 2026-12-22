@@ -63,8 +63,11 @@
     "free_one": "{{count}} free seat",
     "free_other": "{{count}} free seats",
     "invite": "Play with friends",
-    "inviteBots": "Send them the link. Whoever joins takes over a bot's seat.",
-    "inviteHint": "Send them the link or tell them the code."
+    "inviteBots": "Send them the link or let them scan the QR code. Whoever joins takes over a bot's seat.",
+    "inviteHint": "Send them the link, let them scan the QR code or tell them the table code.",
+    "qr": "QR code of the invite link",
+    "enlargeQr": "Show the QR code larger",
+    "scan": "Scan to join"
   },
   "options": {
     "doppelkopf": {
