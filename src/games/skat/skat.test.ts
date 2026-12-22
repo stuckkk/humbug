@@ -20,7 +20,7 @@ function setup(o: Partial<SkatOptions> = {}, seats = 3, hands?: string[], skat?:
   const s = createGame(seats, normalizeOptions({ ...DEFAULT_OPTIONS, ...o }), 3)
   s.dealer = seats - 1
   s.active = [0, 1, 2]
-  s.auction = { bidder: 1, holder: 0, value: 0, asked: false, passed: [] }
+  s.auction = { bidder: 1, holder: 0, value: 0, asked: false, passed: [], said: [0, 0, 0], refused: [0, 0, 0] }
   s.turn = 1
   if (hands) {
     s.hands = hands.map(cards)

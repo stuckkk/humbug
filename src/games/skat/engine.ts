@@ -19,7 +19,7 @@ export function createGame(seats: number, options: SkatOptions, seed: number): S
     hands: [],
     skat: [],
     scores: Array(seats).fill(0),
-    auction: { bidder: 0, holder: 0, value: 0, asked: false, passed: [] },
+    auction: { bidder: 0, holder: 0, value: 0, asked: false, passed: [], said: [], refused: [] },
     declarer: null,
     declaration: null,
     fullHand: [],
@@ -49,7 +49,7 @@ function deal(state: SkatState): void {
   state.skat = deck.slice(30)
   state.phase = 'bidding'
   state.ready = Array(n).fill(false)
-  state.auction = { bidder: state.active[1], holder: state.active[0], value: 0, asked: false, passed: [] }
+  state.auction = { bidder: state.active[1], holder: state.active[0], value: 0, asked: false, passed: [], said: Array(n).fill(0), refused: Array(n).fill(0) }
   state.turn = state.active[1]
   state.declarer = null
   state.declaration = null
@@ -164,6 +164,9 @@ function split(hand: readonly Card[], ids: unknown): [Card[], Card[]] | null {
 export function apply(prev: SkatState, seat: number, action: SkatAction): Result<SkatState> {
   const state = structuredClone(prev)
   const a = state.auction
+  // Games saved by an older version do not have these yet.
+  a.said ??= []
+  a.refused ??= []
   const done: Result<SkatState> = { ok: true, state }
 
   // Kontra, Re and Ready do not depend on whose turn it is.
@@ -194,6 +197,7 @@ export function apply(prev: SkatState, seat: number, action: SkatAction): Result
       if (state.phase !== 'bidding') return fail('NOT_NOW')
       if (!openBids(state, seat).includes(action.value)) return fail('BAD_BID')
       a.value = action.value
+      a.said[seat] = action.value
       if (a.bidder === null) declareBy(state, seat)
       else {
         a.asked = true
@@ -204,11 +208,13 @@ export function apply(prev: SkatState, seat: number, action: SkatAction): Result
     case 'hold': {
       if (state.phase !== 'bidding' || !a.asked) return fail('NOT_NOW')
       a.asked = false
+      a.said[seat] = a.value
       state.turn = a.bidder!
       return done
     }
     case 'pass': {
       if (state.phase !== 'bidding') return fail('NOT_NOW')
+      a.refused[seat] = a.asked ? a.value : openBids(state, seat)[0] ?? 0
       if (a.bidder === null) {
         a.passed.push(seat)
         everyonePassed(state)

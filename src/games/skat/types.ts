@@ -35,6 +35,9 @@ export interface Auction {
   asked: boolean
   /** Seats that have passed. */
   passed: number[]
+  /** By seat: the highest bid named or held, and the one refused by passing; 0 if none. */
+  said: number[]
+  refused: number[]
 }
 
 export interface SkatRecord extends BaseRecord {
