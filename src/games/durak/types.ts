@@ -37,6 +37,8 @@ export interface HumbugCall {
   card: Card
   /** It was a bluff. */
   right: boolean
+  /** A bluff only because the cards of its rank on the table were bluffs themselves. */
+  resting: boolean
 }
 
 export type DurakPhase = 'playing' | 'roundEnd' | 'gameOver'
@@ -82,6 +84,10 @@ export interface DurakState extends BaseState {
   calls: HumbugCall[]
   /** Added cards on the table that were not allowed. Secret: never part of a view. */
   bluffs: string[]
+  /** Those among them whose rank lay there, but only through other bluffs. Secret as well. */
+  resting: string[]
+  /** Cards that went back to a hand in this attack. */
+  returned: string[]
   /** Seats caught bluffing since the deal; they cannot bluff again. */
   caught: boolean[]
   /** Seats that called a proper card in this attack; they cannot call again. */

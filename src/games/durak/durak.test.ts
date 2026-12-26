@@ -160,6 +160,20 @@ describe('bluffing', () => {
     expect(run(last, call(1, 'D8')).caught).toEqual([true, false, true])
     expect(run(s, call(1, 'D8'), call(2, 'C8')).calls.map(c => c.right)).toEqual([true, true])
   })
+  it('keeps a card that went back in hand while its rank only rests on a bluff', () => {
+    const start = run(setup(['S6 C8 C10', 'S7 D9 D10 DJ', 'D8 H8 CA'], '', on), attack(0, 'S6'), attack(2, 'D8'), attack(0, 'C8'))
+    const s = run(start, call(1, 'C8'))
+    expect(s.calls).toMatchObject([{ by: 0, right: true, resting: true }])
+    expect(refused(s, attack(0, 'C8'))).toBe('CANNOT_ADD')
+    expect(viewFor(s, 0)).toMatchObject({ canAttack: [], canBluff: [] })
+    // Its owner may add it again as soon as an 8 lies there by right.
+    const beaten = run(s, [1, { type: 'defend', card: 'D9', target: 'D8' }], attack(0, 'C8'), call(1, 'C8'))
+    expect(beaten.calls[1]).toMatchObject({ right: false, resting: false })
+    // The first bluff rested on nothing.
+    expect(run(start, call(1, 'D8')).calls).toMatchObject([{ by: 2, right: true, resting: false }])
+    // The next attack starts afresh.
+    expect(run(s, [1, { type: 'take' }], [2, { type: 'done' }])).toMatchObject({ bouts: 1, returned: [], resting: [] })
+  })
   it('accepts the rank of a bluff once that is beaten', () => {
     const s = run(setup(['S6 C8 C10', 'S7 D9 D10', 'D8 CK CA'], '', on), attack(0, 'S6'), attack(2, 'D8'), [1, { type: 'defend', card: 'D9', target: 'D8' }], attack(0, 'C8'), call(1, 'C8'))
     expect(s.calls).toMatchObject([{ caller: 1, right: false }])
@@ -235,6 +249,8 @@ describe('sessions played by bots', () => {
         const last = s.calls[s.calls.length - 1]
         if (last) (last.right ? right : wrong).add(`${seed}/${s.round}/${s.calls.length}`)
         if (s.table.length > s.limit) throw new Error('too many attack cards')
+        // A caught card may come back once its rank fits, but it is a bluff only once per attack.
+        if (new Set(s.returned).size !== s.returned.length) throw new Error('the same card caught twice in one attack')
         for (let i = 0; i < seats; i++) for (const k of s.known[i]) if (!s.hands[i].some(c => c.id === k.id)) throw new Error('wrong knowledge')
       })
       draws += (state as DurakState).history.filter(r => r.durak === null).length

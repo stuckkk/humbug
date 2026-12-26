@@ -183,10 +183,13 @@ and gets −1. If the last cards go at the same time, nobody is the Durak.
   What counts is whether it was allowed at the moment it was played.
 - **Caught:** the card goes back to the player's hand, and they cannot bluff again until the next
   deal. Cards that others added because of it stay, but can still be called.
+- A card that went back may not be added again in this attack, unless its rank has come to lie there by
+  right since. Otherwise a card resting on an open bluff could be played and called without end.
 - **Wrong call:** the caller may not call again during this attack.
 - Once a card is beaten, or the attack ends, it can no longer be called.
 - Nobody is told that a card is a bluff, not even someone about to add another of its rank; so a player
-  who was caught may still do that. All calls and how they ended are public. Everyone who could still bluff is asked before an attack
+  who was caught may still do that with another card. All calls and how they ended are public, also
+  that a card only rested on another bluff. Everyone who could still bluff is asked before an attack
   ends, and a defender who picks up is asked again about each card added after that.
 
 ### 4.5 Options
@@ -216,8 +219,9 @@ Points where groups differ. They work as described above and are easy to change.
 6. **Ramsch:** the skat goes to the last trick, and tied losers all lose.
 7. **Skat redeal:** the deal moves on when everyone passes, and the round is not counted.
 8. **Durak throw-ins** are first come, first served; the attacker has no priority.
-9. **Bluffing in Durak:** decided are who may call, that only the card goes back, and that a card resting
-   on an open bluff is a bluff too. Still to confirm:
+9. **Bluffing in Durak:** decided are who may call, that only the card goes back, that a card resting
+   on an open bluff is a bluff too, and that a card that went back stays in hand for the rest of the attack
+   unless its rank comes to fit. Still to confirm:
    the ban on bluffing lasts until the next deal, a wrong caller is out for this attack only, and the
    defender cannot bluff.
 10. **Memory:** during a round the app shows only the last trick, but the data sent to a browser includes all cards

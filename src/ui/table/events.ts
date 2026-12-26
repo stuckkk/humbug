@@ -42,7 +42,7 @@ function durakEvents(view: DurakView, name: Name, t: TFunction): TableEvent[] {
     key: `call${i}`,
     name: t('durak.called', { name: name(c.caller) }),
     text: t(c.right ? 'durak.bluffed' : 'durak.honest', { name: name(c.by) }),
-    note: c.right ? undefined : t('durak.silenced', { name: name(c.caller) }),
+    note: c.resting ? t('durak.resting') : c.right ? undefined : t('durak.silenced', { name: name(c.caller) }),
     card: c.card,
   }))
 }

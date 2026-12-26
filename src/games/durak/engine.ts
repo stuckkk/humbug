@@ -35,6 +35,8 @@ export function createGame(seats: number, options: DurakOptions, seed: number): 
     notice: null,
     calls: [],
     bluffs: [],
+    resting: [],
+    returned: [],
     caught: Array(seats).fill(false),
     wrongCall: Array(seats).fill(false),
     history: [],
@@ -117,6 +119,8 @@ function startBout(state: DurakState, attacker: number): void {
   state.taking = false
   state.passed = state.passed.map(() => false)
   state.bluffs = []
+  state.resting = []
+  state.returned = []
   state.wrongCall = state.passed.map(() => false)
   setLimit(state)
 }
@@ -127,7 +131,9 @@ export function attackCards(state: DurakState, seat: number): Card[] {
   if (state.table.length === 0) return seat === state.attacker ? state.hands[seat] : []
   if (state.table.length >= state.limit) return []
   if (state.options.neighbours && seat !== previousIn(state, state.defender) && seat !== nextIn(state, state.defender)) return []
-  return state.hands[seat].filter(c => state.table.some(p => p.attack.rank === c.rank || p.defense?.rank === c.rank))
+  const lies = (c: Card) => state.table.some(p => p.attack.rank === c.rank || p.defense?.rank === c.rank)
+  // Refusing a card that went back gives nothing away: the call has shown that its rank only lies there through bluffs.
+  return state.hands[seat].filter(c => lies(c) && (!state.returned?.includes(c.id) || fits(state, c)))
 }
 
 /** Cards the seat could add although it is not allowed to. */
@@ -271,7 +277,10 @@ export function act(state: DurakState, seat: number, action: DurakAction): strin
         if (state.table.length === 0) return 'NOT_YOUR_TURN'
         if (!bluffCards(state, seat).includes(card)) return 'CANNOT_ADD'
         state.bluffs.push(card.id)
-      } else if (state.table.length > 0 && !fits(state, card)) state.bluffs.push(card.id)
+      } else if (state.table.length > 0 && !fits(state, card)) {
+        state.bluffs.push(card.id)
+        state.resting = [...(state.resting ?? []), card.id]
+      }
       remove(state, seat, card)
       state.table.push({ attack: card, by: seat, defense: null })
       state.passed = state.passed.map(() => false)
@@ -307,10 +316,11 @@ export function act(state: DurakState, seat: number, action: DurakAction): strin
       if (!card) return 'CANNOT_CALL'
       const { by } = state.table.find(p => p.attack === card)!
       const right = state.bluffs.includes(card.id)
-      state.calls = [...(state.calls ?? []), { caller: seat, by, card, right }]
+      state.calls = [...(state.calls ?? []), { caller: seat, by, card, right, resting: right && !!state.resting?.includes(card.id) }]
       if (right) {
         state.table = state.table.filter(p => p.attack !== card)
         state.bluffs = state.bluffs.filter(id => id !== card.id)
+        state.returned = [...(state.returned ?? []), card.id]
         state.hands[by].push(card)
         state.known[by].push(card)
         state.caught[by] = true

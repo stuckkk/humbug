@@ -139,6 +139,8 @@ function imagine(view: DurakView, random: () => number): DurakState | null {
     notice: null,
     calls: [],
     bluffs: [],
+    resting: [],
+    returned: [],
     caught: [],
     wrongCall: [],
     history: [],

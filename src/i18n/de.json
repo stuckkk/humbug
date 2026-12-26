@@ -440,6 +440,7 @@
     "called": "{{name}}: Humbug!",
     "bluffed": "{{name}} hat geblufft",
     "honest": "{{name}} war ehrlich",
+    "resting": "Die Karte passte nur zu einem anderen Bluff",
     "silenced": "{{name}} darf in diesem Angriff nicht mehr rufen",
     "callTarget": "Welche Karte ist ein Bluff?",
     "caught": "ertappt",
@@ -689,7 +690,7 @@
       },
       {
         "h": "Bluffen",
-        "p": "Nur wenn die Regel an ist: Beim Angriff darfst du auch Karten dazulegen, die nicht erlaubt sind. Solange so eine Karte nicht geschlagen ist, kann jeder andere „Humbug!“ rufen. Das gilt auch für eine zweite 9, die nur zu einer erschwindelten 9 passt. Stimmt es, geht sie auf die Hand zurück, und wer ertappt wurde, darf bis zum nächsten Geben nicht mehr bluffen. Wer zu Unrecht ruft, darf es in diesem Angriff nicht noch einmal."
+        "p": "Nur wenn die Regel an ist: Beim Angriff darfst du auch Karten dazulegen, die nicht erlaubt sind. Solange so eine Karte nicht geschlagen ist, kann jeder andere „Humbug!“ rufen. Das gilt auch für eine zweite 9, die nur zu einer erschwindelten 9 passt. Stimmt es, geht sie auf die Hand zurück und bleibt dort für diesen Angriff, außer ihr Wert passt inzwischen. Wer ertappt wurde, darf bis zum nächsten Geben nicht mehr bluffen. Wer zu Unrecht ruft, darf es in diesem Angriff nicht noch einmal."
       }
     ]
   },
