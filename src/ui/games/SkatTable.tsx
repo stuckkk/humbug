@@ -233,6 +233,7 @@ export function SkatTable({ view, ctx }: { view: SkatView; ctx: TableContext }) 
 
   return (
     <Table
+      view={view}
       ctx={ctx}
       me={me}
       handCounts={view.handCounts}

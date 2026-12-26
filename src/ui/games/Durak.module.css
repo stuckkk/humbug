@@ -143,3 +143,11 @@
 .humbug[aria-pressed='true'] {
   background: var(--paper);
 }
+
+.humbug[aria-disabled='true'] {
+  background: transparent;
+  border-color: var(--edge);
+  color: var(--on-block-2);
+  opacity: 0.6;
+  cursor: default;
+}

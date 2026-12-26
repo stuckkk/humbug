@@ -86,7 +86,6 @@ export function soundsBetween(before: AnyView | null, now: AnyView): TableSound[
   if (told === 'allPassed' || told === 'nines' || told === 'poverty') return [{ cue: 'pass', after: 0, seat: null }, ...dealing(0.5)]
 
   const out = [...spokenSounds(before, now), ...cardSounds(before, now)]
-  if (told?.startsWith('bluff')) out.unshift({ cue: 'call', after: 0, seat: now.notice!.seat })
   const swept = cleared > progress(before).cleared
   if (isOver(now) && !isOver(before)) {
     const won = now.phase === 'gameOver' && now.scores[now.seat] === Math.max(...now.scores)

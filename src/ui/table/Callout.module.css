@@ -10,8 +10,8 @@
 
 .stamp {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  gap: 1rem;
   max-width: 96%;
   padding: 0.5rem 1.8rem 0.9rem;
   border-radius: 6px;
@@ -22,7 +22,20 @@
   animation: stamp 2.8s both;
 }
 
-.stamp span {
+.card {
+  flex: none;
+  width: 56px;
+  height: 84px;
+}
+
+.stamp p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.stamp p span {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -35,6 +48,17 @@
   font-size: clamp(2.6rem, 8vw, 4.4rem);
   font-weight: 600;
   line-height: 0.95;
+}
+
+/* A name in the large line makes it long. */
+.card + p strong {
+  font-size: clamp(1.9rem, 6vw, 3.2rem);
+}
+
+.stamp small {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
 }
 
 @keyframes stamp {

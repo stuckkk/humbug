@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import type { AnyView } from '../../games/registry'
 import type { RoomInfo } from '../../network/protocol'
 import { cx, useElementSize, useMediaQuery } from '../util'
 import { CardBack } from '../cards/CardFace'
+import { Callout } from './Callout'
+import { eventsOf } from './events'
 import { places, SizeContext } from './places'
 import styles from './Table.module.css'
 
@@ -71,6 +74,7 @@ export function Sun() {
 }
 
 interface TableProps {
+  view: AnyView
   ctx: TableContext
   me: number
   handCounts: number[]
@@ -81,11 +85,13 @@ interface TableProps {
   strip?: React.ReactNode
   prompt: React.ReactNode
   actions?: React.ReactNode
+  /** A button with a place of its own, so nothing else moves when it comes and goes. */
+  aside?: React.ReactNode
   hand: React.ReactNode
 }
 
 /** The common table: opponents around it, cards in the middle, one place for prompts and buttons, the hand. */
-export function Table({ ctx, me, handCounts, seat, children, strip, prompt, actions, hand }: TableProps) {
+export function Table({ view, ctx, me, handCounts, seat, children, strip, prompt, actions, aside, hand }: TableProps) {
   const { t } = useTranslation()
   const narrow = useMediaQuery('(max-width: 760px)')
   // A phone held sideways: the middle is needed for the cards.
@@ -141,6 +147,7 @@ export function Table({ ctx, me, handCounts, seat, children, strip, prompt, acti
         <div ref={ref} className={styles.centre}>
           <Sun />
           <SizeContext value={{ ...size, narrow, low }}>{size.width > 0 && children}</SizeContext>
+          <Callout events={eventsOf(view, ctx.name, t)} />
         </div>
       </div>
       {strip}
@@ -152,7 +159,10 @@ export function Table({ ctx, me, handCounts, seat, children, strip, prompt, acti
         <div className={styles.prompt} role="status">
           {ctx.after ?? prompt}
         </div>
-        <div className={styles.actions}>{!ctx.after && actions}</div>
+        <div className={cx(styles.actions, !!aside && styles.split)}>
+          {aside ? <div>{!ctx.after && actions}</div> : !ctx.after && actions}
+          {aside && <div className={styles.aside}>{!ctx.after && aside}</div>}
+        </div>
       </div>
       {hand}
     </div>

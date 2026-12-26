@@ -1,36 +1,46 @@
 import { useEffect, useState } from 'react'
 import { play } from '../../audio/sound'
+import { CardFace } from '../cards/CardFace'
 import styles from './Callout.module.css'
-
-/** Something said aloud at the table that nobody should miss. */
-export interface Call {
-  /** Unique within the session. */
-  key: string
-  name: string
-  text: string
-}
+import type { TableEvent } from './events'
 
 const SHOWN_MS = 2800
+/** With more to come. */
+const HURRIED_MS = 1700
 
-/** Stamps each new call large onto the table, one after the other. Calls from before joining are skipped. */
-export function Callout({ calls }: { calls: Call[] }) {
-  const [seen, setSeen] = useState(() => calls.map(c => c.key))
-  const call = calls.find(c => !seen.includes(c.key))
-  const key = call?.key
+function Stamp({ event, ms, onDone }: { event: TableEvent; ms: number; onDone(): void }) {
+  // Set once: another event arriving must not restart this stamp.
+  const [shown] = useState(ms)
+  const [done] = useState(() => onDone)
   useEffect(() => {
-    if (!key) return
     play('call')
-    const timer = setTimeout(() => setSeen(s => [...s, key]), SHOWN_MS)
+    const timer = setTimeout(done, shown)
     return () => clearTimeout(timer)
-  }, [key])
+  }, [done, shown])
+  return (
+    <div className={styles.stamp} style={{ animationDuration: `${shown}ms` }}>
+      {event.card && (
+        <span className={styles.card}>
+          <CardFace card={event.card} />
+        </span>
+      )}
+      <p>
+        {event.name && <span>{event.name}</span>}
+        <strong>{event.text}</strong>
+        {event.note && <small>{event.note}</small>}
+      </p>
+    </div>
+  )
+}
+
+/** Stamps each new event large onto the table, one after the other. Those from before joining are skipped. */
+export function Callout({ events }: { events: TableEvent[] }) {
+  const [seen, setSeen] = useState(() => events.map(e => e.key))
+  const waiting = events.filter(e => !seen.includes(e.key))
+  const event = waiting.at(0)
   return (
     <div className={styles.place} role="status">
-      {call && (
-        <p key={call.key} className={styles.stamp}>
-          <span>{call.name}</span>
-          <strong>{call.text}</strong>
-        </p>
-      )}
+      {event && <Stamp key={event.key} event={event} ms={waiting.length > 1 ? HURRIED_MS : SHOWN_MS} onDone={() => setSeen(s => [...s, event.key])} />}
     </div>
   )
 }

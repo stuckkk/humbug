@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cardOf, type Card } from '../../core/cards'
 import { randomFrom } from '../../core/rng'
 import { playSession, randomOptions } from '../../testing/simulate'
+import { chooseBotAction } from './bot'
 import { act, apply, attackCards, createGame, passOnCards, seatsToAct } from './engine'
 import { canBeat, DEFAULT_OPTIONS, durakDeck, normalizeOptions } from './rules'
 import type { DurakAction, DurakOptions, DurakState } from './types'
@@ -114,7 +115,7 @@ describe('bluffing', () => {
     expect(table(s)).toEqual(['S6'])
     expect(ids(s.hands[2])).toContain('D8')
     expect(ids(s.known[2])).toEqual(['D8'])
-    expect(s.notice).toMatchObject({ code: 'bluffCaught', seat: 2, other: 0 })
+    expect(s.calls).toMatchObject([{ caller: 0, by: 2, card: { id: 'D8' }, right: true }])
     expect(refused(s, attack(2, 'CA'))).toBe('CANNOT_ADD')
     // Proper cards are still fine, and so are the bluffs of others.
     s = run(s, attack(2, 'D6'), attack(0, 'C9'), [1, { type: 'take' }])
@@ -127,7 +128,7 @@ describe('bluffing', () => {
   it('silences a wrong caller for this attack only', () => {
     let s = run(setup(['S6 C9 C10', 'S7 D9 D10', 'D8 D6 CA'], '', on), attack(0, 'S6'), attack(2, 'D6'), call(1, 'D6'))
     expect(table(s)).toEqual(['S6', 'D6'])
-    expect(s.notice).toMatchObject({ code: 'bluffWrong', seat: 1, other: 2 })
+    expect(s.calls).toMatchObject([{ caller: 1, by: 2, right: false }])
     s = run(s, attack(2, 'D8'))
     expect(refused(s, call(1, 'D8'))).toBe('CANNOT_CALL')
     s = run(s, [1, { type: 'take' }])
@@ -142,10 +143,32 @@ describe('bluffing', () => {
     const s = run(setup(['S6 C9 C10', 'S8 D9 D10', 'D8 CK CA'], '', on), attack(0, 'S6'), attack(2, 'D8'), [1, { type: 'defend', card: 'S8', target: 'S6' }], call(0, 'D8'))
     expect(table(s)).toEqual(['S6'])
   })
-  it('leaves cards that others added because of the bluff', () => {
+  it('leaves cards that others added because of the bluff, but they can be called too', () => {
     const s = run(setup(['S6 C8 C10', 'S7 D9 D10', 'D8 CK CA'], '', on), attack(0, 'S6'), attack(2, 'D8'), attack(0, 'C8'), call(1, 'D8'))
     expect(table(s)).toEqual(['S6', 'C8'])
-    expect(run(s, call(1, 'C8')).notice).toMatchObject({ code: 'bluffWrong' })
+    const both = run(s, call(1, 'C8'))
+    expect(table(both)).toEqual(['S6'])
+    expect(both.caught).toEqual([true, false, true])
+  })
+  it('counts a second card on an open bluff as a bluff, called first or last', () => {
+    const s = run(setup(['S6 C8 C10', 'S7 D9 D10 DJ', 'D8 H8 CA'], '', on), attack(0, 'S6'), attack(2, 'D8'), attack(0, 'C8'))
+    // Nobody is warned: the app treats the second 8 like any card that fits.
+    expect(viewFor(s, 2)).toMatchObject({ canAttack: ['H8'] })
+    const last = run(s, call(1, 'C8'))
+    expect(table(last)).toEqual(['S6', 'D8'])
+    expect(last.calls).toMatchObject([{ by: 0, right: true }])
+    expect(run(last, call(1, 'D8')).caught).toEqual([true, false, true])
+    expect(run(s, call(1, 'D8'), call(2, 'C8')).calls.map(c => c.right)).toEqual([true, true])
+  })
+  it('accepts the rank of a bluff once that is beaten', () => {
+    const s = run(setup(['S6 C8 C10', 'S7 D9 D10', 'D8 CK CA'], '', on), attack(0, 'S6'), attack(2, 'D8'), [1, { type: 'defend', card: 'D9', target: 'D8' }], attack(0, 'C8'), call(1, 'C8'))
+    expect(s.calls).toMatchObject([{ caller: 1, right: false }])
+  })
+  it('lets bots spot both cards, and never a proper one', () => {
+    const s = run(setup(['S6 C8 C10', 'S7 D9 D10 DJ', 'D8 H6 CA'], '', on), attack(0, 'S6'), attack(2, 'D8'), attack(0, 'C8'), attack(2, 'H6'))
+    const said = Array.from({ length: 60 }, (_, i) => chooseBotAction(viewFor(s, 1), 'sharp', randomFrom(i))).flatMap(a => (a?.type === 'call' ? [a.card] : []))
+    expect(said.length).toBeGreaterThan(30)
+    expect(said).not.toContain('H6')
   })
   it('lets players bluff who are not next to the defender', () => {
     const s = run(setup(['S6 C9', 'S7 D9 D10', 'D8 CA', 'D6 CK'], '', { ...on, neighbours: true }), attack(0, 'S6'), attack(3, 'D6'))
@@ -173,7 +196,7 @@ describe('bluffing', () => {
       const [proper, bluff] = ['D6', 'D8'].map(card => viewFor(after(card), seat))
       expect(proper.canCall).toEqual(['D6'])
       expect(bluff.canCall).toEqual(['D8'])
-      const same = ({ handCounts, caught, notice, canTake, canDone }: typeof bluff) => ({ handCounts, caught, notice, canTake, canDone })
+      const same = ({ handCounts, caught, calls, canTake, canDone }: typeof bluff) => ({ handCounts, caught, calls, canTake, canDone })
       expect(same(bluff)).toEqual(same(proper))
       expect(Object.keys(bluff)).toEqual(Object.keys(proper))
       expect(JSON.stringify(bluff)).not.toContain('"bluffs"')
@@ -199,7 +222,8 @@ describe('sessions played by bots', () => {
   it('keeps all cards in play with every mix of options and seats', () => {
     const random = randomFrom(21)
     let draws = 0
-    const called: Record<string, number> = {}
+    const right = new Set<string>()
+    const wrong = new Set<string>()
     for (let seed = 0; seed < 400; seed++) {
       const seats = 2 + (seed % 5)
       const raw = { ...randomOptions(DEFAULT_OPTIONS, random), deck: [24, 36, 52][seed % 3], rounds: 4 }
@@ -208,14 +232,17 @@ describe('sessions played by bots', () => {
         const s = x as DurakState
         const all = [...s.hands.flat(), ...s.stock, ...s.discard, ...s.table.flatMap(p => (p.defense ? [p.attack, p.defense] : [p.attack]))]
         if (all.length !== size || new Set(all.map(c => c.id)).size !== size) throw new Error(`cards lost (${all.length})`)
-        if (s.notice) called[s.notice.code] = (called[s.notice.code] ?? 0) + 1
+        const last = s.calls[s.calls.length - 1]
+        if (last) (last.right ? right : wrong).add(`${seed}/${s.round}/${s.calls.length}`)
         if (s.table.length > s.limit) throw new Error('too many attack cards')
         for (let i = 0; i < seats; i++) for (const k of s.known[i]) if (!s.hands[i].some(c => c.id === k.id)) throw new Error('wrong knowledge')
       })
       draws += (state as DurakState).history.filter(r => r.durak === null).length
     }
     expect(draws).toBeGreaterThan(0)
-    expect(called.bluffCaught).toBeGreaterThan(0)
+    expect(right.size).toBeGreaterThan(0)
+    // Bots only call what cannot be proper.
+    expect(wrong.size).toBe(0)
   })
   it('never shows a seat what it may not know', () => {
     const random = randomFrom(8)

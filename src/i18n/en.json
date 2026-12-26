@@ -423,6 +423,10 @@
     "times_one": "Durak {{count}} time",
     "times_other": "Durak {{count}} times",
     "call": "Humbug!",
+    "called": "{{name}}: Humbug!",
+    "bluffed": "{{name}} was bluffing",
+    "honest": "{{name}} was honest",
+    "silenced": "{{name}} cannot call again in this attack",
     "callTarget": "Which card is a bluff?",
     "caught": "caught",
     "tapBluff": "That is not allowed. Tap again to bluff.",
@@ -434,9 +438,7 @@
     "nines": "{{name}} has five nines. The cards are dealt again.",
     "poverty": "Nobody takes the poverty of {{name}}. The cards are dealt again.",
     "allPassed": "Everyone passed. The next player deals.",
-    "ramsch": "Everyone passed. This round is Ramsch.",
-    "bluffCaught": "Humbug! {{other}} caught {{name}} bluffing.",
-    "bluffWrong": "No humbug: {{other}}'s card was allowed. {{name}} cannot call again in this attack."
+    "ramsch": "Everyone passed. This round is Ramsch."
   },
   "summary": {
     "next": "Next round",
@@ -674,7 +676,7 @@
       },
       {
         "h": "Bluffing",
-        "p": "Only if the rule is on: when attacking you may also add cards that are not allowed. As long as such a card has not been beaten, anyone else can call \"Humbug!\". If they are right, it goes back to your hand and you cannot bluff again until the next deal. Whoever calls wrongly cannot call again in this attack."
+        "p": "Only if the rule is on: when attacking you may also add cards that are not allowed. As long as such a card has not been beaten, anyone else can call \"Humbug!\". The same goes for a second 9 that only fits a bluffed 9. If they are right, it goes back to your hand and you cannot bluff again until the next deal. Whoever calls wrongly cannot call again in this attack."
       }
     ]
   },

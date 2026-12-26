@@ -1,18 +1,15 @@
-import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Card } from '../../core/cards'
 import { dokoRules, isClubQueen, isFox, isSolo } from '../../games/doppelkopf/rules'
-import type { DokoAction, DokoView, Level, Party, Reservation, Solo } from '../../games/doppelkopf/types'
-import { Callout, type Call } from '../table/Callout'
+import type { DokoAction, DokoView, Level, Reservation, Solo } from '../../games/doppelkopf/types'
+import { levelName } from '../table/events'
 import { Hand } from '../table/Hand'
 import { usePlay } from '../table/hooks'
 import { sortHand } from '../table/sort'
 import { Table, type Badge, type TableContext } from '../table/Table'
 import { Trick } from '../table/Trick'
 import { activeSeats } from '../table/turns'
-
-const levelName = (t: TFunction, party: Party, level: Level): string => (level === 1 ? t(`doko.${party}`) : t(`doko.levels.${level}`))
 
 export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) {
   const { t } = useTranslation()
@@ -54,11 +51,6 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
   const played = [...view.tricks.flatMap(x => x.plays), ...view.trick].map(p => p.card)
   const pigsOut = view.pigs !== null && played.some(isFox)
   const superPigsOut = view.superPigs !== null && played.some(c => c.suit === 'diamonds' && c.rank === '9')
-  const calls: Call[] = [
-    ...view.announcements.map(a => ({ key: `${view.round}/${a.party}${a.level}`, name: ctx.name(a.seat), text: levelName(t, a.party, a.level) })),
-    ...(pigsOut ? [{ key: `${view.round}/pigs`, name: ctx.name(view.pigs!), text: t('doko.pigs') }] : []),
-    ...(superPigsOut ? [{ key: `${view.round}/superPigs`, name: ctx.name(view.superPigs!), text: t('doko.superPigs') }] : []),
-  ]
 
   const badges = (seat: number): Badge[] => {
     const out: Badge[] = []
@@ -215,6 +207,7 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
   const usable = giving ? new Set(view.hand.map(c => c.id)) : view.phase === 'playing' && mine && !ctx.lingering ? new Set(view.legal) : null
   return (
     <Table
+      view={view}
       ctx={ctx}
       me={me}
       handCounts={view.handCounts}
@@ -224,7 +217,6 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
       hand={<Hand cards={cards} label={t('table.yourHand')} usable={usable} raised={giving ? chosen : raised} isTrump={isTrump} onCard={onCard} />}
     >
       <Trick me={me} seats={4} trick={view.trick} tricks={view.tricks} lingering={ctx.lingering} />
-      <Callout calls={calls} />
     </Table>
   )
 }

@@ -423,6 +423,10 @@
     "times_one": "{{count}} Mal Durak",
     "times_other": "{{count}} Mal Durak",
     "call": "Humbug!",
+    "called": "{{name}}: Humbug!",
+    "bluffed": "{{name}} hat geblufft",
+    "honest": "{{name}} war ehrlich",
+    "silenced": "{{name}} darf in diesem Angriff nicht mehr rufen",
     "callTarget": "Welche Karte ist ein Bluff?",
     "caught": "ertappt",
     "tapBluff": "Das ist nicht erlaubt. Zum Bluffen noch einmal tippen.",
@@ -434,9 +438,7 @@
     "nines": "{{name}} hat fünf Neunen. Es wird neu gegeben.",
     "poverty": "Niemand nimmt die Armut von {{name}}. Es wird neu gegeben.",
     "allPassed": "Alle haben gepasst. Der Nächste gibt.",
-    "ramsch": "Alle haben gepasst. Es wird geramscht.",
-    "bluffCaught": "Humbug! {{other}} hat {{name}} beim Bluffen ertappt.",
-    "bluffWrong": "Kein Humbug: Die Karte von {{other}} war erlaubt. {{name}} darf in diesem Angriff nicht mehr rufen."
+    "ramsch": "Alle haben gepasst. Es wird geramscht."
   },
   "summary": {
     "next": "Nächste Runde",
@@ -674,7 +676,7 @@
       },
       {
         "h": "Bluffen",
-        "p": "Nur wenn die Regel an ist: Beim Angriff darfst du auch Karten dazulegen, die nicht erlaubt sind. Solange so eine Karte nicht geschlagen ist, kann jeder andere „Humbug!“ rufen. Stimmt es, geht sie auf die Hand zurück, und wer ertappt wurde, darf bis zum nächsten Geben nicht mehr bluffen. Wer zu Unrecht ruft, darf es in diesem Angriff nicht noch einmal."
+        "p": "Nur wenn die Regel an ist: Beim Angriff darfst du auch Karten dazulegen, die nicht erlaubt sind. Solange so eine Karte nicht geschlagen ist, kann jeder andere „Humbug!“ rufen. Das gilt auch für eine zweite 9, die nur zu einer erschwindelten 9 passt. Stimmt es, geht sie auf die Hand zurück, und wer ertappt wurde, darf bis zum nächsten Geben nicht mehr bluffen. Wer zu Unrecht ruft, darf es in diesem Angriff nicht noch einmal."
       }
     ]
   },

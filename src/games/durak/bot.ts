@@ -137,6 +137,7 @@ function imagine(view: DurakView, random: () => number): DurakState | null {
     bouts: 0,
     log: null,
     notice: null,
+    calls: [],
     bluffs: [],
     caught: [],
     wrongCall: [],
@@ -198,7 +199,7 @@ function candidates(view: DurakView): DurakAction[] {
 const NOTICES: Record<BotLevel, number> = { relaxed: 0.45, sharp: 0.85 }
 const BLUFFS: Record<BotLevel, number> = { relaxed: 0.06, sharp: 0.12 }
 
-/** Cards on the table that look like bluffs: nothing else there has their rank, or no neighbour played them. */
+/** Cards on the table that look like bluffs: nothing there gives their rank a right to be, or no neighbour played them. */
 function suspicious(view: DurakView): string[] {
   const { table, defender, options, out, handCounts } = view
   const beside = (step: number) => {
@@ -211,7 +212,8 @@ function suspicious(view: DurakView): string[] {
   const neighbours = options.neighbours && !options.passing ? [beside(1), beside(-1)] : null
   return table.flatMap(p => {
     if (!view.canCall.includes(p.attack.id)) return []
-    const ranked = table.some(o => (o !== p && o.attack.rank === p.attack.rank) || o.defense?.rank === p.attack.rank)
+    // The opening card and everything beaten count; other open cards of the rank may be bluffs themselves.
+    const ranked = table.some((o, i) => o.defense?.rank === p.attack.rank || (o.attack.rank === p.attack.rank && (i === 0 || o.defense !== null)))
     return !ranked || (neighbours && !neighbours.includes(p.by)) ? [p.attack.id] : []
   })
 }

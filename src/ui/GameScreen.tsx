@@ -19,7 +19,6 @@ import { useCues, useLinger } from './table/hooks'
 import { ScoreSheet } from './table/Scores'
 import type { TableContext } from './table/Table'
 import { isOver } from './table/turns'
-import { cx } from './util'
 
 type Sheet = 'scores' | 'rules' | 'settings' | 'leave'
 
@@ -184,8 +183,8 @@ export function GameScreen({ session }: { session: Session }) {
       {!replaying && view.game === 'durak' && <DurakTable view={view} ctx={ctx} />}
 
       {notice && notice.n > hidden && (
-        <p className={cx(styles.notice, notice.code.startsWith('bluff') && styles.above)} role="status">
-          {t(`notice.${notice.code}`, { name: notice.seat === null ? '' : name(notice.seat), other: notice.other === undefined ? '' : name(notice.other) })}
+        <p className={styles.notice} role="status">
+          {t(`notice.${notice.code}`, { name: notice.seat === null ? '' : name(notice.seat) })}
         </p>
       )}
       {showSummary && <Summary view={view} session={session} name={name} onLook={() => setLooking(view.round)} />}

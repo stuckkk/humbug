@@ -29,6 +29,16 @@ export interface LoggedBout extends Bout {
   hands: Card[][]
 }
 
+/** Someone called "Humbug!" on a card. */
+export interface HumbugCall {
+  caller: number
+  /** Who had played the card. */
+  by: number
+  card: Card
+  /** It was a bluff. */
+  right: boolean
+}
+
 export type DurakPhase = 'playing' | 'roundEnd' | 'gameOver'
 
 export interface DurakRecord extends BaseRecord {
@@ -68,6 +78,8 @@ export interface DurakState extends BaseState {
   /** The bouts of this round, for looking at them afterwards. Secret until then; null in games bots imagine. */
   log: LoggedBout[] | null
   notice: BaseView['notice']
+  /** Calls since the deal, in order. */
+  calls: HumbugCall[]
   /** Added cards on the table that were not allowed. Secret: never part of a view. */
   bluffs: string[]
   /** Seats caught bluffing since the deal; they cannot bluff again. */
@@ -114,6 +126,7 @@ export interface DurakView extends BaseView {
   /** Cards on the table the viewer may call, whether they are bluffs or not. */
   canCall: string[]
   caught: boolean[]
+  calls: HumbugCall[]
   /** For each of the viewer's cards: the attack cards it can beat now. */
   canDefend: Record<string, string[]>
   canPassOn: string[]

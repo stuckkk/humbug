@@ -22,6 +22,16 @@ export function useLinger(view: AnyView): boolean {
   return behind && onTable === 0
 }
 
+/** False for a moment after `key` changed, so that a tap meant for what was there before does nothing. */
+export function useSettled(key: string, ms = 600): boolean {
+  const [seen, setSeen] = useState(key)
+  useEffect(() => {
+    const timer = setTimeout(() => setSeen(key), ms)
+    return () => clearTimeout(timer)
+  }, [key, ms])
+  return seen === key
+}
+
 /** Sounds, vibration and the tab title, from what changed between two views. */
 export function useCues(view: AnyView): void {
   const { t } = useTranslation()

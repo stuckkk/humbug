@@ -33,6 +33,7 @@ export function createGame(seats: number, options: DurakOptions, seed: number): 
     bouts: 0,
     log: [],
     notice: null,
+    calls: [],
     bluffs: [],
     caught: Array(seats).fill(false),
     wrongCall: Array(seats).fill(false),
@@ -65,6 +66,7 @@ function deal(state: DurakState): void {
   state.bouts = 0
   state.log = []
   state.untouched = true
+  state.calls = []
   state.caught = Array(n).fill(false)
   const previous = state.history[state.history.length - 1]
   if (state.options.durakDefends && previous && previous.durak !== null) state.attacker = (previous.durak + n - 1) % n
@@ -135,6 +137,13 @@ export function bluffCards(state: DurakState, seat: number): Card[] {
   const allowed = attackCards(state, seat)
   return state.hands[seat].filter(c => !allowed.includes(c))
 }
+
+/**
+ * Whether the rank of `card` is on the table by right, not just through bluffs nobody has beaten yet.
+ * Players are not told if it is not: that would give the first bluff away.
+ */
+const fits = (state: DurakState, card: Card): boolean =>
+  state.table.some(p => p.defense?.rank === card.rank || (p.attack.rank === card.rank && (p.defense !== null || !state.bluffs.includes(p.attack.id))))
 
 /** Cards on the table the seat may call. The opening card is always allowed, so it cannot be a bluff. */
 export function callableCards(state: DurakState, seat: number): Card[] {
@@ -262,7 +271,7 @@ export function act(state: DurakState, seat: number, action: DurakAction): strin
         if (state.table.length === 0) return 'NOT_YOUR_TURN'
         if (!bluffCards(state, seat).includes(card)) return 'CANNOT_ADD'
         state.bluffs.push(card.id)
-      }
+      } else if (state.table.length > 0 && !fits(state, card)) state.bluffs.push(card.id)
       remove(state, seat, card)
       state.table.push({ attack: card, by: seat, defense: null })
       state.passed = state.passed.map(() => false)
@@ -297,19 +306,16 @@ export function act(state: DurakState, seat: number, action: DurakAction): strin
       const card = callableCards(state, seat).find(c => c.id === action.card)
       if (!card) return 'CANNOT_CALL'
       const { by } = state.table.find(p => p.attack === card)!
-      const n = (state.notice?.n ?? 0) + 1
-      if (state.bluffs.includes(card.id)) {
+      const right = state.bluffs.includes(card.id)
+      state.calls = [...(state.calls ?? []), { caller: seat, by, card, right }]
+      if (right) {
         state.table = state.table.filter(p => p.attack !== card)
         state.bluffs = state.bluffs.filter(id => id !== card.id)
         state.hands[by].push(card)
         state.known[by].push(card)
         state.caught[by] = true
         state.passed = state.passed.map(() => false)
-        state.notice = { n, code: 'bluffCaught', seat: by, other: seat }
-      } else {
-        state.wrongCall[seat] = true
-        state.notice = { n, code: 'bluffWrong', seat, other: by }
-      }
+      } else state.wrongCall[seat] = true
       settle(state)
       return null
     }

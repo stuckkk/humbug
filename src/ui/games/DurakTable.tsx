@@ -5,7 +5,7 @@ import type { DurakAction, DurakView, Pair } from '../../games/durak/types'
 import { CardBack, CardFace } from '../cards/CardFace'
 import { SuitIcon } from '../cards/Pip'
 import { Hand } from '../table/Hand'
-import { usePlay } from '../table/hooks'
+import { usePlay, useSettled } from '../table/hooks'
 import { SizeContext } from '../table/places'
 import { durakOrder, sortHand } from '../table/sort'
 import { Table, type Badge, type TableContext } from '../table/Table'
@@ -99,7 +99,11 @@ export function DurakTable({ view, ctx }: { view: DurakView; ctx: TableContext }
   const usable = new Set([...view.canAttack, ...Object.keys(view.canDefend), ...view.canPassOn])
   // Choosing which of several cards to call.
   const calling = picking && view.canCall.length > 1
+  // A tap on its way to another button must not call a card that came at that very moment.
+  const settled = useSettled(view.canCall.join())
+  const canCall = settled && view.canCall.length > 0 && !ctx.lingering
   const call = (card: string) => {
+    if (!canCall) return
     setPicking(false)
     act({ type: 'call', card })
   }
@@ -160,30 +164,32 @@ export function DurakTable({ view, ctx }: { view: DurakView; ctx: TableContext }
   const outcome = ctx.lingering && last ? (last.taken ? t('durak.taken', { name: name(last.defender) }) : t('durak.beaten')) : null
   return (
     <Table
+      view={view}
       ctx={ctx}
       me={me}
       handCounts={view.handCounts}
       seat={s => ({ active: active.includes(s), badges: badges(s), away: view.out.includes(s) })}
       prompt={prompt}
-      actions={
-        <>
-          {/* Offered for every card alike; whether it is a bluff is for the player to see. */}
-          {view.canCall.length > 0 && !ctx.lingering && (
-            <button
-              type="button"
-              className={cx('btn', styles.humbug)}
-              aria-pressed={view.canCall.length > 1 ? calling : undefined}
-              onClick={() => {
-                setChoice(null)
-                if (view.canCall.length === 1) call(view.canCall[0])
-                else setPicking(!calling)
-              }}
-            >
-              {t('durak.call')}
-            </button>
-          )}
-          {actions}
-        </>
+      actions={actions}
+      aside={
+        // Offered for every card alike; whether it is a bluff is for the player to see.
+        view.options.bluffing &&
+        !out && (
+          <button
+            type="button"
+            className={cx('btn', styles.humbug)}
+            aria-disabled={!canCall}
+            aria-pressed={view.canCall.length > 1 ? calling : undefined}
+            onClick={() => {
+              if (!canCall) return
+              setChoice(null)
+              if (view.canCall.length === 1) call(view.canCall[0])
+              else setPicking(!calling)
+            }}
+          >
+            {t('durak.call')}
+          </button>
+        )
       }
       hand={
         <Hand

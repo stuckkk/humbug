@@ -277,11 +277,17 @@
   font-weight: 400;
 }
 
-.actions {
+.actions,
+.split > div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+
+.split > .aside {
+  position: absolute;
+  right: 20px;
 }
 
 @media (max-width: 1100px) {
@@ -307,6 +313,22 @@
     justify-content: center;
     min-height: 42px;
   }
+
+  /* Both halves keep their side of the middle, whatever the other one holds. */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .split > div {
+    justify-content: flex-end;
+  }
+
+  .split > .aside {
+    position: static;
+    justify-content: flex-start;
+  }
 }
 
 @media (max-height: 520px) and (min-width: 761px) {
@@ -323,5 +345,18 @@
   .actions {
     flex-basis: auto;
     flex-wrap: wrap;
+  }
+
+  .dock:has(.split) {
+    padding-right: 140px;
+  }
+
+  .split {
+    display: flex;
+  }
+
+  .split > .aside {
+    position: absolute;
+    right: 16px;
   }
 }
