@@ -14,7 +14,7 @@ import {
   SEATS,
   scoreRound,
 } from './rules'
-import { SOLOS, type DokoAction, type DokoOptions, type DokoState, type Level, type Party, type Reservation } from './types'
+import { SOLOS, type AnnounceRange, type DokoAction, type DokoOptions, type DokoState, type Level, type Party, type Reservation } from './types'
 
 const each = <T>(value: T): T[] => Array<T>(SEATS).fill(value)
 
@@ -177,7 +177,7 @@ function startPlay(state: DokoState): void {
 }
 
 /** The range of levels a seat may announce now, or null. */
-export function announceRange(state: DokoState, seat: number): { min: Level; max: Level } | null {
+export function announceRange(state: DokoState, seat: number): AnnounceRange | null {
   if (state.phase !== 'playing') return null
   if (state.wedding && state.wedding.clarifiedIn === null) return null
   const party = state.parties[seat]
@@ -187,14 +187,15 @@ export function announceRange(state: DokoState, seat: number): { min: Level; max
   const need = (l: Level) => cardsNeeded(l, state.options, state.wedding?.clarifiedIn ?? null)
   const inTime = (l: Level) => held >= need(l)
   if (mine === 0) {
-    if (inTime(1)) return { min: 1, max: 5 }
-    return theirs > 0 && held >= need(theirs) - 1 ? { min: 1, max: 1 } : null
+    // A reply to the other side is allowed until one card after their deadline.
+    const last = theirs > 0 ? Math.min(need(1), need(theirs) - 1) : need(1)
+    return held >= last ? { min: 1, max: inTime(1) ? 5 : 1, left: held - last } : null
   }
   // Later steps have later deadlines, so if the next one is open, all are. A side whose Re or
   // Kontra was only a late reply cannot go further (TSR 6.4.4).
   const next = (mine + 1) as Level
   if (mine === 5 || !inTime(next) || state.announcements.some(a => a.party === party && a.late)) return null
-  return { min: next, max: 5 }
+  return { min: next, max: 5, left: held - need(next) }
 }
 
 export function playable(state: DokoState, seat: number): Card[] {

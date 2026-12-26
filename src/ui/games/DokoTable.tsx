@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Card } from '../../core/cards'
 import { dokoRules, isClubQueen, isFox, isSolo } from '../../games/doppelkopf/rules'
+import { sidesOf } from '../../games/doppelkopf/view'
 import type { DokoAction, DokoView, Level, Reservation, Solo } from '../../games/doppelkopf/types'
 import { levelName } from '../table/events'
 import { Hand } from '../table/Hand'
@@ -10,6 +11,7 @@ import { sortHand } from '../table/sort'
 import { Table, type Badge, type TableContext } from '../table/Table'
 import { Trick } from '../table/Trick'
 import { activeSeats } from '../table/turns'
+import styles from './Doko.module.css'
 
 export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) {
   const { t } = useTranslation()
@@ -51,6 +53,8 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
   const played = [...view.tricks.flatMap(x => x.plays), ...view.trick].map(p => p.card)
   const pigsOut = view.pigs !== null && played.some(isFox)
   const superPigsOut = view.superPigs !== null && played.some(c => c.suit === 'diamonds' && c.rank === '9')
+
+  const sides = sidesOf(view)
 
   const badges = (seat: number): Badge[] => {
     const out: Badge[] = []
@@ -194,7 +198,14 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
                 setMore(false)
               }}
             >
-              {levelName(t, view.myParty!, level)}
+              {more ? (
+                levelName(t, view.myParty!, level)
+              ) : (
+                <span className={styles.announce}>
+                  {t('doko.announce', { level: levelName(t, view.myParty!, level) })}
+                  <small>{range.left > 0 ? t('doko.announceLeft', { count: range.left }) : t('doko.announceLast')}</small>
+                </span>
+              )}
             </button>
           ))}
           {levels.length > 1 && (
@@ -214,7 +225,7 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
       ctx={ctx}
       me={me}
       handCounts={view.handCounts}
-      seat={s => ({ active: active.includes(s), badges: badges(s), say: say(s), tricks: view.tricks.filter(x => x.winner === s).length })}
+      seat={s => ({ active: active.includes(s), side: sides[s], badges: badges(s), say: say(s), tricks: view.tricks.filter(x => x.winner === s).length })}
       prompt={prompt}
       actions={actions}
       hand={<Hand cards={cards} label={t('table.yourHand')} usable={usable} raised={giving ? chosen : raised} isTrump={isTrump} onCard={onCard} />}

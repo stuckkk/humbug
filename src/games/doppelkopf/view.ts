@@ -77,3 +77,16 @@ export function viewFor(state: DokoState, seat: number): DokoView {
     history: state.history,
   }
 }
+
+/** Who plays with the viewer and who against: what is public, plus what follows from the own hand. */
+export function sidesOf(view: DokoView): ('with' | 'against' | null)[] {
+  const { seat, myParty } = view
+  if (!myParty) return view.parties.map(() => null)
+  const parties = view.parties.map((p, s) => (s === seat ? myParty : p))
+  const count = (p: Party) => parties.filter(q => q === p).length
+  let rest: Party | null = null
+  if (view.soloist === seat || count('re') === 2) rest = 'kontra'
+  // Re has two players unless one is alone, and the viewer would know that about themselves.
+  else if (count('kontra') === 3 || (myParty === 're' && count('kontra') === 2 && view.wedding === null)) rest = 're'
+  return parties.map((p, s) => (s === seat ? null : (p ?? rest) === null ? null : (p ?? rest) === myParty ? 'with' : 'against'))
+}

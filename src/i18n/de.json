@@ -239,7 +239,9 @@
     "offline": "offline",
     "replace": "Durch Bot ersetzen",
     "bock_one": "Bock, noch {{count}} Runde",
-    "bock_other": "Bock, noch {{count}} Runden"
+    "bock_other": "Bock, noch {{count}} Runden",
+    "with": "spielt mit dir",
+    "against": "spielt gegen dich"
   },
   "doko": {
     "allHealthy": "Alle gesund",
@@ -289,7 +291,7 @@
       "4": "Keine 30",
       "5": "Schwarz"
     },
-    "more": "Mehr ansagen",
+    "more": "Mehr",
     "pigs": "Schweinchen",
     "superPigs": "Superschweinchen",
     "soloist": "Solo",
@@ -326,7 +328,11 @@
       "charlie": "Karlchen",
       "charlieCaught": "Karlchen gefangen"
     },
-    "playSolo": "Solo spielen"
+    "playSolo": "Solo spielen",
+    "announce": "{{level}} ansagen",
+    "announceLeft_one": "noch {{count}} Karte lang",
+    "announceLeft_other": "noch {{count}} Karten lang",
+    "announceLast": "nur vor deiner nächsten Karte"
   },
   "skat": {
     "allPassed": "Alle haben gepasst",

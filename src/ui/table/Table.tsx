@@ -20,6 +20,8 @@ export interface Badge {
 export interface SeatState {
   active?: boolean
   badges?: Badge[]
+  /** Plays with or against the viewer, as far as the viewer can know. */
+  side?: 'with' | 'against' | null
   /** What the seat just said, e.g. a bid. */
   say?: string | null
   tricks?: number
@@ -46,6 +48,26 @@ function Badges({ list }: { list: Badge[] }) {
       {b.text}
     </span>
   ))
+}
+
+/** Two linked rings for a partner, two crossed strokes for an opponent: readable without the colour. */
+function SideMark({ side }: { side: 'with' | 'against' }) {
+  const { t } = useTranslation()
+  return (
+    <span className={cx(styles.side, styles[side])} title={t(`table.${side}`)}>
+      <svg viewBox="0 0 20 20" aria-hidden>
+        {side === 'with' ? (
+          <>
+            <circle cx="7" cy="10" r="4.5" />
+            <circle cx="13" cy="10" r="4.5" />
+          </>
+        ) : (
+          <path d="M4.5 4.5l11 11M15.5 4.5l-11 11" />
+        )}
+      </svg>
+      <span className="visually-hidden">{t(`table.${side}`)}</span>
+    </span>
+  )
 }
 
 /** Grain of the printing block: a few long carved lines. */
@@ -125,7 +147,10 @@ export function Table({ view, ctx, me, handCounts, seat, children, strip, prompt
                   </span>
                 )}
                 <span className={styles.plate}>
-                  <strong>{ctx.name(s)}</strong>
+                  <span className={styles.name}>
+                    {state.side && <SideMark side={state.side} />}
+                    <strong>{ctx.name(s)}</strong>
+                  </span>
                   <small>
                     {info && !info.bot && !info.connected ? t('table.offline') : count > 0 || state.tricks === undefined ? t('table.cards', { count }) : ''}
                     {!!state.tricks && `${count > 0 ? ', ' : ''}${t('table.tricks', { count: state.tricks })}`}

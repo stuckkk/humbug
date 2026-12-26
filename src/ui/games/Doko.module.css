@@ -1,0 +1,13 @@
+/* What the button says, and below it how long that is still possible. */
+.announce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.announce small {
+  color: var(--on-block-2);
+  font-size: 0.78rem;
+  font-weight: 400;
+}

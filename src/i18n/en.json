@@ -239,7 +239,9 @@
     "offline": "offline",
     "replace": "Replace with a bot",
     "bock_one": "Bock, {{count}} round left",
-    "bock_other": "Bock, {{count}} rounds left"
+    "bock_other": "Bock, {{count}} rounds left",
+    "with": "plays with you",
+    "against": "plays against you"
   },
   "doko": {
     "allHealthy": "Everyone healthy",
@@ -289,7 +291,7 @@
       "4": "No 30",
       "5": "Schwarz"
     },
-    "more": "Announce more",
+    "more": "More",
     "pigs": "Pigs",
     "superPigs": "Super pigs",
     "soloist": "Solo",
@@ -326,7 +328,11 @@
       "charlie": "Charlie",
       "charlieCaught": "Charlie caught"
     },
-    "playSolo": "Play this solo"
+    "playSolo": "Play this solo",
+    "announce": "Announce {{level}}",
+    "announceLeft_one": "for {{count}} more card",
+    "announceLeft_other": "for {{count}} more cards",
+    "announceLast": "only before your next card"
   },
   "skat": {
     "allPassed": "Everyone passed",

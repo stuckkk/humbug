@@ -6,7 +6,7 @@ import { playSession, randomOptions } from '../../testing/simulate'
 import { announceRange, apply, createGame, reservationChoices } from './engine'
 import { DEFAULT_OPTIONS, DDV_OPTIONS, dokoDeck, dokoRules, normalizeOptions, scoreRound, type Outcome } from './rules'
 import type { DokoAction, DokoOptions, DokoState, Level } from './types'
-import { viewFor } from './view'
+import { sidesOf, viewFor } from './view'
 
 const cards = (codes: string): Card[] => codes.split(' ').filter(Boolean).map(cardOf)
 const opts = (o: Partial<DokoOptions> = {}) => normalizeOptions({ ...DEFAULT_OPTIONS, ...o })
@@ -154,6 +154,18 @@ describe('finding the game', () => {
   })
 })
 
+describe('sides', () => {
+  it('tells only the silent soloist that they are alone', () => {
+    const s = healthy(setup(['CQ-1 CQ-2', '', '', '']))
+    expect(sidesOf(viewFor(s, 0))).toEqual([null, 'against', 'against', 'against'])
+    expect(sidesOf(viewFor(s, 1))).toEqual([null, null, null, null])
+  })
+  it('marks nobody while a wedding is open', () => {
+    const s = healthy(setup(['CQ-1 CQ-2', '', '', '']), { 0: { type: 'declare', reservation: 'wedding' } })
+    for (const seat of [0, 1, 2, 3]) expect(sidesOf(viewFor(s, seat))).toEqual([null, null, null, null])
+  })
+})
+
 describe('wedding', () => {
   const wed: Record<number, DokoAction> = { 0: { type: 'declare', reservation: 'wedding' } }
   const trick = (s: DokoState, ids: string[]) => ids.reduce((st, id) => must(st, st.turn, { type: 'play', card: id }), s)
@@ -163,7 +175,7 @@ describe('wedding', () => {
     s = trick(s, ['S9-1', 'SK-1', 'SA-1', 'S10-1'])
     expect(s.wedding).toEqual({ seat: 0, partner: 2, clarifiedIn: 1 })
     expect(s.parties).toEqual(['re', 'kontra', 're', 'kontra'])
-    expect(announceRange(s, 0)).toEqual({ min: 1, max: 5 })
+    expect(announceRange(s, 0)).toMatchObject({ min: 1, max: 5 })
   })
   it('becomes a solo after three own tricks, with later deadlines', () => {
     let s = healthy(setup(['CQ-1 CQ-2 H10-1 H10-2', 'D9-1 D9-2 DK-1', 'D10-1 D10-2 DK-2', 'DJ-1 DJ-2 HJ-1']), wed)
@@ -172,7 +184,7 @@ describe('wedding', () => {
     expect(s.soloist).toBeNull()
     s = trick(s, ['CQ-1', 'DK-1', 'DK-2', 'HJ-1'])
     expect(s).toMatchObject({ soloist: 0, parties: ['re', 'kontra', 'kontra', 'kontra'] })
-    expect(announceRange(s, 0)).toEqual({ min: 1, max: 5 })
+    expect(announceRange(s, 0)).toMatchObject({ min: 1, max: 5 })
   })
 })
 
@@ -181,18 +193,22 @@ describe('announcements', () => {
     let s = healthy(setup(['CQ-1 S9-1 S9-2 C9-1', 'SK-1 SK-2 CK-1', 'CQ-2 SA-1 SA-2 CA-1', 'S10-1 S10-2 C10-1']))
     const play = (ids: string[]) => ids.forEach(id => (s = must(s, s.turn, { type: 'play', card: id })))
     play(['S9-1', 'SK-1', 'SA-1', 'S10-1'])
-    expect(announceRange(s, 1)).toEqual({ min: 1, max: 5 })
+    expect(announceRange(s, 1)).toEqual({ min: 1, max: 5, left: 0 })
     play(['SA-2', 'S10-2', 'S9-2', 'SK-2'])
     // Ten cards left: too late for Re or Kontra …
     expect(announceRange(s, 1)).toBeNull()
     // … unless the other side has announced with eleven.
     s.announced.re = 1
     s.announcements.push({ seat: 0, party: 're', level: 1, late: false, trick: 1 })
-    expect(announceRange(s, 1)).toEqual({ min: 1, max: 1 })
-    expect(announceRange(s, 2)).toEqual({ min: 2, max: 5 })
+    expect(announceRange(s, 1)).toEqual({ min: 1, max: 1, left: 0 })
+    expect(announceRange(s, 2)).toEqual({ min: 2, max: 5, left: 0 })
     s = must(s, 1, { type: 'announce', level: 1 })
     expect(announceRange(s, 1)).toBeNull()
     expect(viewFor(s, 0).parties).toEqual(['re', 'kontra', null, null])
+    // Each hand adds what it knows: a Re player has one partner, Kontra may face a silent solo.
+    expect(sidesOf(viewFor(s, 0))).toEqual([null, 'against', null, null])
+    expect(sidesOf(viewFor(s, 2))).toEqual(['with', 'against', null, 'against'])
+    expect(sidesOf(viewFor(s, 3))).toEqual(['against', 'with', null, null])
   })
 })
 

@@ -71,6 +71,11 @@ export function SkatTable({ view, ctx }: { view: SkatView; ctx: TableContext }) 
     return out
   }
 
+  const side = (seat: number) => {
+    if (view.declarer === null || view.idle || seat === me || !view.active.includes(seat)) return null
+    return me === view.declarer || seat === view.declarer ? 'against' : 'with'
+  }
+
   const a = view.auction
   const say = (seat: number): string | null => {
     if (view.phase !== 'bidding' || !view.active.includes(seat)) return null
@@ -237,7 +242,7 @@ export function SkatTable({ view, ctx }: { view: SkatView; ctx: TableContext }) 
       ctx={ctx}
       me={me}
       handCounts={view.handCounts}
-      seat={s => ({ active: active.includes(s), badges: badges(s), say: say(s), away: !view.active.includes(s), tricks: view.active.includes(s) ? view.tricks.filter(x => x.winner === s).length : undefined })}
+      seat={s => ({ active: active.includes(s), side: side(s), badges: badges(s), say: say(s), away: !view.active.includes(s), tricks: view.active.includes(s) ? view.tricks.filter(x => x.winner === s).length : undefined })}
       strip={
         open && (
           <div className={styles.open} role="group" aria-label={t('skat.openHand', { name: ctx.name(view.declarer!) })}>

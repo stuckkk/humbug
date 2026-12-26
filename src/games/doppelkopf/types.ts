@@ -109,6 +109,13 @@ export type DokoAction =
   | { type: 'play'; card: string }
   | { type: 'ready' }
 
+export interface AnnounceRange {
+  min: Level
+  max: Level
+  /** How many more own cards may be played before `min` is too late; 0: only before the next one. */
+  left: number
+}
+
 export interface DokoView extends BaseView {
   game: 'doppelkopf'
   options: DokoOptions
@@ -136,7 +143,7 @@ export interface DokoView extends BaseView {
   announced: Record<Party, Level>
   announcements: Announcement[]
   /** Highest and lowest level the viewer may announce now; null if none. */
-  canAnnounce: { min: Level; max: Level } | null
+  canAnnounce: AnnounceRange | null
   trick: Play[]
   tricks: CompletedTrick[]
   legal: string[]

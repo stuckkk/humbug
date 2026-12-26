@@ -91,8 +91,42 @@
   max-width: 100%;
 }
 
-.plate strong {
+.name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   max-width: 100%;
+}
+
+.side {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+.side svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.with {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.against {
+  background: var(--red);
+  color: #fff;
+}
+
+.plate strong {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
