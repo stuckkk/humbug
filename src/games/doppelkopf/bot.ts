@@ -11,6 +11,7 @@ import { SOLOS, type DokoAction, type DokoGame, type DokoOptions, type DokoView,
 export const THINKING = { ms: 80, samples: 160 }
 /** What a card point of the rating counts for next to the result of the imagined rounds. */
 const TRUST = 0.02
+const handSize = (o: DokoOptions): number => (o.nines ? 12 : 10)
 const simCache = new Map<string, Map<string, SimCard>>()
 
 /** Precomputed card ranks for a game under the table's options. */
@@ -28,7 +29,7 @@ function simFor(kind: DokoGame, o: DokoOptions, pigs: boolean, superPigs: boolea
 /** Rough strength of a hand in a game; 0 is an average hand. */
 export function strength(hand: readonly Card[], kind: DokoGame, o: DokoOptions): number {
   const rules = dokoRules(kind, o)
-  const size = o.nines ? 12 : 10
+  const size = handSize(o)
   let v = 0
   let trumps = 0
   for (const c of hand) {
@@ -58,7 +59,7 @@ function soloScore(hand: readonly Card[], solo: Solo, o: DokoOptions): number {
       const rank = solo === 'soloQueens' ? 'Q' : 'J'
       const trumps = count(c => c.rank === rank)
       const top = count(c => c.rank === rank && c.suit === 'clubs')
-      return trumps * 1.1 + top * 0.8 + aces + tens * 0.4 - 9.4
+      return trumps * 1.1 + top * 0.8 + aces + tens * 0.4 - 10.9
     }
     case 'soloNone':
       return aces * 1.5 + tens * 0.7 - 9.4
@@ -80,7 +81,7 @@ function chooseReservation(view: DokoView, level: BotLevel, random: () => number
         hands &&
         (s => {
           const solo: DokoView = { ...view, kind: s, soloist: view.seat, parties: view.parties.map((_, i) => (i === view.seat ? 're' : 'kontra')) }
-          return playOut(solo, newMemory(simFor(s, options, false, false).values()), hands, null, random)
+          return playOut(solo, newMemory(simFor(s, options, false, false).values()), hands, null, random).score
         })
       )
     })
@@ -103,8 +104,44 @@ function cardsToGive(view: DokoView): Card[] {
   return [...view.hand].sort((a, b) => rate(b) - rate(a)).slice(0, 3)
 }
 
-/** Deals the unseen cards to the other three seats, respecting everything publicly known. */
+/** Below this a player would hardly have said Re or Kontra, or have chosen a solo. */
+const SAID = { re: 1.6, kontra: 2.4, solo: -1.5 }
+
+/**
+ * Imagined hands for the other three. Whoever plays a solo or has announced holds good cards, so hands
+ * too weak for that are dealt again; if none fits, the least surprising one is taken.
+ */
 function guessHands(view: DokoView, random: () => number): Card[][] | null {
+  const claims: { seat: number; lack(hand: readonly Card[]): number }[] = []
+  if (view.phase === 'playing') {
+    const { soloist, kind, options } = view
+    if (isSolo(kind)) {
+      // A mandatory solo says nothing about the cards.
+      if (soloist !== view.seat && !options.mandatorySolo) claims.push({ seat: soloist!, lack: h => SAID.solo - soloScore(h, kind, options) })
+    } else if (kind === 'normal') {
+      for (const a of view.announcements) if (a.seat !== view.seat && !a.late && !claims.some(c => c.seat === a.seat)) claims.push({ seat: a.seat, lack: h => SAID[a.party] - strength(h, 'normal', options) })
+    }
+  }
+  if (!claims.length) return dealHands(view, random)
+  const played = (seat: number) => [...view.tricks.flatMap(t => t.plays), ...view.trick].filter(p => p.seat === seat).map(p => p.card)
+  const before = claims.map(c => played(c.seat))
+  let best: Card[][] | null = null
+  let least = Infinity
+  for (let i = 0; i < (isSolo(view.kind) ? 30 : 8); i++) {
+    const hands = dealHands(view, random)
+    if (!hands) return best
+    const lack = claims.reduce((sum, c, k) => sum + Math.max(0, c.lack([...hands[c.seat], ...before[k]])), 0)
+    if (lack < least) {
+      best = hands
+      least = lack
+    }
+    if (lack === 0) break
+  }
+  return best
+}
+
+/** Deals the unseen cards to the other three seats, respecting everything publicly known. */
+function dealHands(view: DokoView, random: () => number): Card[][] | null {
   const played = [...view.tricks.map(t => t.plays), view.trick]
   const seen = new Set(view.hand.map(c => c.id))
   for (const plays of played) for (const p of plays) seen.add(p.card.id)
@@ -175,7 +212,7 @@ function mateChance(seat: number, other: number, parties: readonly (Party | null
 }
 
 /** Plays an imagined deal to its end and scores it for the viewer. `extra` adds an announcement. */
-function playOut(view: DokoView, table: Memory, hands: readonly (readonly Card[])[], first: SimCard | null, random: () => number, extra: Level = 0): number {
+function playOut(view: DokoView, table: Memory, hands: readonly (readonly Card[])[], first: SimCard | null, random: () => number, extra: Level = 0): { score: number; won: boolean } {
   const o = view.options
   const sim = simFor(view.kind, o, view.pigs !== null, view.superPigs !== null)
   let parties = partiesIn(view, hands)
@@ -218,6 +255,7 @@ function playOut(view: DokoView, table: Memory, hands: readonly (readonly Card[]
             soloist: isSolo(view.kind) || silent[seat] ? parties.indexOf('re') : null,
             secondAllowed,
             foxes,
+            size: handSize(o),
           }),
         ).card,
       onPlay: (seat, c, trick) => {
@@ -248,7 +286,7 @@ function playOut(view: DokoView, table: Memory, hands: readonly (readonly Card[]
   const announced = { ...view.announced }
   const mine = parties[view.seat]
   if (extra > announced[mine]) announced[mine] = extra
-  const { value } = scoreRound({
+  const { value, winner } = scoreRound({
     points: { re: side('re', points), kontra: side('kontra', points) },
     tricks: { re: side('re', count), kontra: side('kontra', count) },
     announced,
@@ -256,7 +294,7 @@ function playOut(view: DokoView, table: Memory, hands: readonly (readonly Card[]
     specials: specials.filter(s => s.from < 0 || parties[s.from] !== parties[s.seat]).map(s => ({ code: s.code, side: parties[s.seat] })),
   })
   const sign = mine === 're' ? 1 : -1
-  return sign * value * (solo && mine === 're' ? 3 : 1) + side(mine, points) * 0.012
+  return { score: sign * value * (solo && mine === 're' ? 3 : 1) + side(mine, points) * 0.012, won: winner === mine }
 }
 
 function choosePlay(view: DokoView, level: BotLevel, random: () => number): string {
@@ -276,12 +314,13 @@ function choosePlay(view: DokoView, level: BotLevel, random: () => number): stri
     soloist: view.soloist,
     secondAllowed: view.hand.length > 1 || !view.options.lastTrickFirstTen,
     foxes: !isSolo(view.kind) && view.pigs === null,
+    size: handSize(view.options),
   }
-  const rated = sensible(ratePlays(hand, trick, situation), trick, situation.secondAllowed).filter(r => options.includes(r.card))
+  const rated = sensible(ratePlays(hand, trick, situation), hand, trick, situation).filter(r => options.includes(r.card))
   if (level === 'relaxed' || rated.length === 1) return bestRated(rated).card.card.id
   const { means } = bestOf(rated, THINKING.samples, THINKING.ms, () => {
     const hands = guessHands(view, random)
-    return hands && (r => playOut(view, memory, hands, r.card, random))
+    return hands && (r => playOut(view, memory, hands, r.card, random).score)
   })
   // Imagined rounds are noisy; the rating knows which cards are worth keeping and settles near ties.
   const score = (k: number) => means[k] + rated[k].value * TRUST
@@ -290,18 +329,23 @@ function choosePlay(view: DokoView, level: BotLevel, random: () => number): stri
   return rated[top].card.card.id
 }
 
+/** How many of the imagined rounds an announcement has to win. A soloist has picked the game, so theirs go better than imagined. */
+const SURE = { usual: 0.72, againstSolo: 0.9 }
+
 /** An announcement worth making now, or null. */
 function chooseAnnouncement(view: DokoView, level: BotLevel, random: () => number): Level | null {
   const range = view.canAnnounce
   if (!range || !view.myParty) return null
   if (level === 'relaxed') {
     // One look, in the first trick, at the cards alone.
-    if (range.min !== 1 || view.hand.length < (view.options.nines ? 12 : 10)) return null
-    const good = isSolo(view.kind) ? (view.soloist === view.seat ? 1 : -9) : strength(view.hand, view.kind, view.options) + (view.myParty === 're' ? 0.6 : 0)
-    return good > 2.6 ? 1 : null
+    if (range.min !== 1 || view.hand.length < handSize(view.options) || isSolo(view.kind)) return null
+    // Kontra lacks a ♣Q and may face two good hands: it takes far more to win as often.
+    return strength(view.hand, view.kind, view.options) > (view.myParty === 're' ? 2 : 3.4) ? 1 : null
   }
   // Waiting costs nothing while the deadline has not come, and shows more cards.
   const memory = memoryOf(view, simFor(view.kind, view.options, view.pigs !== null, view.superPigs !== null))
+  let rounds = 0
+  let wins = 0
   const { best, means } = bestOf<Level>([0, range.min], 70, THINKING.ms / 2, () => {
     const hands = guessHands(view, random)
     if (!hands) return null
@@ -310,10 +354,16 @@ function chooseAnnouncement(view: DokoView, level: BotLevel, random: () => numbe
     return l => {
       let s = seed
       const replay = () => (s = (s * 9301.7 + 0.2113) % 1)
-      return playOut(view, memory, hands, null, replay, l)
+      const { score, won } = playOut(view, memory, hands, null, replay, l)
+      if (l > 0) {
+        rounds++
+        if (won) wins++
+      }
+      return score
     }
   })
-  return best !== 0 && means[1] - means[0] > 0.7 ? range.min : null
+  const sure = isSolo(view.kind) && view.soloist !== view.seat ? SURE.againstSolo : SURE.usual
+  return best !== 0 && means[1] - means[0] > 0.7 && wins / rounds >= sure ? range.min : null
 }
 
 export function chooseBotAction(view: DokoView, level: BotLevel, random: () => number): DokoAction | null {

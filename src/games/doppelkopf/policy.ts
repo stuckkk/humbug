@@ -37,6 +37,8 @@ export interface Memory {
   out: number[][]
   /** For each seat the groups it has run out of, as bits. */
   voids: number[]
+  /** Groups that have been led, as bits. */
+  led: number
 }
 
 export function newMemory(deck: Iterable<SimCard>): Memory {
@@ -45,14 +47,15 @@ export function newMemory(deck: Iterable<SimCard>): Memory {
     while (out[c.g].length <= c.r) out[c.g].push(0)
     out[c.g][c.r]++
   }
-  return { out, voids: [0, 0, 0, 0] }
+  return { out, voids: [0, 0, 0, 0], led: 0 }
 }
 
-export const copyMemory = (m: Memory): Memory => ({ out: m.out.map(g => g.slice()), voids: m.voids.slice() })
+export const copyMemory = (m: Memory): Memory => ({ out: m.out.map(g => g.slice()), voids: m.voids.slice(), led: m.led })
 
 /** Takes note of a card; `led` is the group that was led (the card's own if it leads). */
 export function remember(m: Memory, seat: number, c: SimCard, led: number): void {
   m.out[c.g][c.r]--
+  m.led |= 1 << led
   if (c.g !== led) m.voids[seat] |= 1 << led
 }
 
@@ -68,6 +71,8 @@ export interface Situation {
   secondAllowed: boolean
   /** Foxes can be caught. */
   foxes: boolean
+  /** Cards in a full hand. */
+  size: number
 }
 
 /** Chance that one given player out of three holds none of `n` unseen cards. */
@@ -168,16 +173,56 @@ export function bestRated(rated: readonly Rated[]): Rated {
 const isCounter = (c: SimCard): boolean => c.card.rank !== 'J' && c.card.rank !== 'Q' && !isHeartTen(c) && c.p < 40
 const isHeartTen = (c: SimCard): boolean => c.card.suit === 'hearts' && c.card.rank === '10'
 
+/** Queens, ♥10 and pigs: they win tricks, so they are not for throwing away. */
+const isHigh = (c: SimCard): boolean => c.g === 0 && c.p >= 40
+/** Tricks in which a plain ace that nobody has led yet usually still walks. */
+const EARLY = 3
+/** A trick this rich is worth taking away from an opponent, and this much may still be thrown on it. */
+const RICH = 14
+const POOR = 4
+
+/** A plain ace whose suit has not been led, and is not so long in the own hand that others must lack it. */
+function isFreshAce(c: SimCard, hand: readonly SimCard[], x: Situation): boolean {
+  if (c.g === 0 || c.card.rank !== 'A' || x.memory.led & (1 << c.g)) return false
+  if (x.memory.voids.some((v, s) => s !== x.seat && v & (1 << c.g) && x.mate(s) < 1)) return false
+  const left = x.memory.out[c.g].reduce((a, b) => a + b, 0)
+  return hand.filter(h => h.g === c.g).length * 2 <= left
+}
+
 /**
- * Leaves out cards that are wasted for sure: in last seat the trick is decided by the card itself, so a
- * ♥10 or a queen has no business in it if a lower trump takes it as well.
+ * What every seasoned player does without thinking. Leaves out the cards that go against it, so that
+ * neither a rough rating nor noisy imagined rounds can talk a bot into them. There is always one left.
  */
-export function sensible(rated: readonly Rated[], trick: readonly SimPlay[], secondAllowed: boolean): Rated[] {
-  if (trick.length < SEATS - 1) return [...rated]
-  const best = simWinner(trick, secondAllowed).c
-  const winners = rated.filter(r => r.card.g === 0 && simBeats(r.card, best, secondAllowed))
+export function sensible(rated: readonly Rated[], hand: readonly SimCard[], trick: readonly SimPlay[], x: Situation): Rated[] {
+  let left = [...rated]
+  const keep = (test: (c: SimCard) => boolean) => {
+    const some = left.filter(r => test(r.card))
+    if (some.length) left = some
+  }
+  const alone = x.soloist !== null
+  if (!trick.length) {
+    // Fresh aces first, before somebody else has run out of the suit.
+    if (!alone && hand.length > x.size - EARLY) keep(c => isFreshAce(c, hand, x))
+    return left
+  }
+  const best = simWinner(trick, x.secondAllowed)
+  const takes = (c: SimCard) => simBeats(c, best.c, x.secondAllowed)
+  // Better a queen than a full card, though, unless a partner gets it.
+  const mate = x.mate(best.seat)
+  if (!alone && (mate === 1 || left.some(r => !isHigh(r.card) && r.card.pts < 10))) keep(c => takes(c) || !isHigh(c))
+  if (trick.length < SEATS - 1) return left
+
+  // In last seat the trick is decided by the card itself.
+  if (!alone && mate === 1) keep(c => c.pts >= 10 && !isHigh(c))
+  if (!alone && mate === 0) {
+    if (trick.reduce((sum, p) => sum + p.c.pts, 0) >= RICH) keep(takes)
+    const cheapest = Math.min(...left.filter(r => !takes(r.card)).map(r => r.card.pts))
+    keep(c => takes(c) || c.pts <= Math.max(POOR, cheapest))
+  }
+  // A ♥10 or a queen has no business in the trick if a lower trump takes it as well.
+  const winners = left.filter(r => r.card.g === 0 && takes(r.card))
   // ♣J may be worth saving for the last trick, so it does not rule out a queen.
   const others = winners.filter(r => !isCharlie(r.card.card) && !isHeartTen(r.card))
   const enough = Math.min(...(others.length ? others : winners).map(r => r.card.r))
-  return rated.filter(r => !winners.includes(r) || isCounter(r.card) || r.card.r <= enough)
+  return left.filter(r => !winners.includes(r) || isCounter(r.card) || r.card.r <= enough)
 }

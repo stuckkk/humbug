@@ -65,9 +65,56 @@ describe.each(LEVELS)('%s bots', level => {
     for (let seed = 0; seed < 5; seed++) expect(choice(s, level, seed)).toBe('H10-1')
   })
 
+  it('lead a fresh ace before anything else', () => {
+    const s = position(['CA-1 C9-1 CK-1 H10-1 DQ-1 HJ-1 DJ-1 D9-1 DK-1 S9-1 SK-1 HK-1'])
+    for (let seed = 0; seed < 5; seed++) expect(choice(s, level, seed)).toBe('CA-1')
+  })
+
+  it('do not lead an ace from so long a suit that somebody must be out of it', () => {
+    const s = position(['HA-1 HK-1 HK-2 H9-1 H10-1 CQ-1 SQ-1 DQ-1 CJ-1 SJ-1 D9-1 D9-2'])
+    for (let seed = 0; seed < 5; seed++) expect(choice(s, 'relaxed', seed)).not.toBe('HA-1')
+  })
+
+  it('throw no queen under a card they cannot beat', () => {
+    const s = position(['H10-1', 'D9-1', 'DJ-1', 'DQ-1 SQ-1 HJ-1 S9-1 S9-2 C9-1 C9-2 H9-1 H9-2 SK-1 SK-2 CK-1'], [play(0, 'H10-1'), play(1, 'D9-1'), play(2, 'DJ-1')])
+    for (let seed = 0; seed < 5; seed++) expect(choice(s, level, seed)).toBe('HJ-1')
+  })
+
+  it('give an opponent a queen rather than a full card', () => {
+    const s = position(['H10-1 CQ-1', 'D9-1', 'DJ-1', 'DQ-1 DA-1 D10-1 S9-1 S9-2 C9-1 C9-2 H9-1 H9-2 SK-1 SK-2 CK-1'], [
+      [0, { type: 'announce', level: 1 }],
+      play(0, 'H10-1'),
+      play(1, 'D9-1'),
+      play(2, 'DJ-1'),
+    ])
+    for (let seed = 0; seed < 5; seed++) expect(choice(s, level, seed)).toBe('DQ-1')
+  })
+
   it('do not lead the ten of hearts into the first trick', () => {
     const s = position(['H10-1 DQ-1 DJ-1 D9-1 CA-1 C9-1 SA-1 S9-1 HA-1 HK-1 CK-1 SK-1'])
     for (let seed = 0; seed < 5; seed++) expect(choice(s, level, seed)).not.toBe('H10-1')
+  })
+})
+
+describe('announcements', () => {
+  // Two trumps short of a good hand, but with an ace to lead: far too little against a chosen solo.
+  it('sharp bots say no Kontra against a solo with an average hand', () => {
+    const solo = 'H10-1 CQ-1 CQ-2 SQ-1 SQ-2 CJ-1 CA-1 C10-1 CK-1 C9-1 SA-1 HA-1'
+    const mine = 'H10-2 HQ-1 DQ-1 HJ-1 CK-2 C9-2 DA-1 D10-1 SK-1 S9-1 HK-1 H9-1'
+    let s = createGame(normalizeOptions({ ...DEFAULT_OPTIONS, pigs: false }), 1)
+    const given = [cards(mine), cards(solo)]
+    const rest = dokoDeck(s.options).filter(c => !given.flat().some(g => g.id === c.id))
+    s.hands = [0, 1, 2, 3].map(i => given[i] ?? rest.splice(0, 12))
+    s.dealer = 3
+    s = [0, 1, 2, 3].reduce((st, i) => must(st, i, { type: 'declare', reservation: i === 1 ? 'soloClubs' : 'healthy' }), s)
+    expect(s.turn).toBe(0)
+    for (let seed = 0; seed < 5; seed++) expect(choice(s, 'sharp', seed)).not.toBe('announce')
+  })
+
+  it('relaxed bots need more for Kontra than for Re', () => {
+    const hand = 'H10-1 SQ-1 HQ-1 CJ-1 SJ-1 D9-1 DK-1 D10-1 SA-1 S9-1 HK-1'
+    expect(choice(position([`${hand} CQ-1`]), 'relaxed')).toBe('announce')
+    expect(choice(position([`${hand} HK-2`]), 'relaxed')).not.toBe('announce')
   })
 })
 
