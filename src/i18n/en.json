@@ -213,6 +213,9 @@
     }
   },
   "table": {
+    "log": "Calls ({{count}})",
+    "logTitle": "Calls in this round",
+    "inTrick": "Trick {{n}}",
     "round": "Round {{round}} of {{total}}",
     "yourTurn": "Your turn",
     "turnOf": "{{name}} to play",
@@ -239,6 +242,10 @@
     "bock_other": "Bock, {{count}} rounds left"
   },
   "doko": {
+    "allHealthy": "Everyone healthy",
+    "couple": "A couple",
+    "alone": "Plays alone",
+    "takesPoverty": "Takes the poverty",
     "ask": "What do you declare?",
     "askForced": "Your compulsory solo is due. Which one do you play?",
     "waitDeclare": "The others are still deciding",
@@ -322,6 +329,7 @@
     "playSolo": "Play this solo"
   },
   "skat": {
+    "allPassed": "Everyone passed",
     "bidAsk": "Your bid",
     "bidFore": "Everyone passed. Do you play for 18?",
     "holdAsk": "{{name}} bids {{value}}. Do you hold?",
@@ -437,8 +445,7 @@
   "notice": {
     "nines": "{{name}} has five nines. The cards are dealt again.",
     "poverty": "Nobody takes the poverty of {{name}}. The cards are dealt again.",
-    "allPassed": "Everyone passed. The next player deals.",
-    "ramsch": "Everyone passed. This round is Ramsch."
+    "allPassed": "Everyone passed. The next player deals."
   },
   "summary": {
     "next": "Next round",

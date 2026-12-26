@@ -1,0 +1,48 @@
+.button {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 6px;
+  background: var(--deep);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--edge);
+}
+
+.list li:first-child {
+  border-top: 0;
+}
+
+.list p {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+}
+
+.list p small {
+  flex-basis: 100%;
+}
+
+.list small {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.card {
+  flex: none;
+  width: 34px;
+  height: 51px;
+}

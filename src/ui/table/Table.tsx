@@ -4,6 +4,7 @@ import type { RoomInfo } from '../../network/protocol'
 import { cx, useElementSize, useMediaQuery } from '../util'
 import { CardBack } from '../cards/CardFace'
 import { Callout } from './Callout'
+import { EventLog } from './EventLog'
 import { eventsOf } from './events'
 import { places, SizeContext } from './places'
 import styles from './Table.module.css'
@@ -99,6 +100,7 @@ export function Table({ view, ctx, me, handCounts, seat, children, strip, prompt
   const [ref, size] = useElementSize<HTMLDivElement>()
   const n = handCounts.length
   const own = seat(me)
+  const events = eventsOf(view, ctx.name, t)
   return (
     <div className={styles.table}>
       <div className={styles.board}>
@@ -147,8 +149,9 @@ export function Table({ view, ctx, me, handCounts, seat, children, strip, prompt
         <div ref={ref} className={styles.centre}>
           <Sun />
           <SizeContext value={{ ...size, narrow, low }}>{size.width > 0 && children}</SizeContext>
-          <Callout events={eventsOf(view, ctx.name, t)} />
+          <Callout events={events} />
         </div>
+        <EventLog events={events} />
       </div>
       {strip}
       <div className={cx(styles.dock, own.active && styles.mine)}>

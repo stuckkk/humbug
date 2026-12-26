@@ -288,7 +288,7 @@ export function apply(prev: DokoState, seat: number, action: DokoAction): Result
       const party = state.parties[seat]
       state.announced[party] = action.level
       const late = state.hands[seat].length < cardsNeeded(1, state.options, state.wedding?.clarifiedIn ?? null)
-      state.announcements.push({ seat, party, level: action.level, late: action.level === 1 && late })
+      state.announcements.push({ seat, party, level: action.level, late: action.level === 1 && late, trick: state.tricks.length + 1 })
       return done
     }
 

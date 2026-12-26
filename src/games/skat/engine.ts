@@ -115,7 +115,6 @@ function everyonePassed(state: SkatState): void {
     state.dealer = (state.dealer + 1) % seatCount(state)
     return deal(state)
   }
-  notify(state, 'ramsch', null)
   state.ramsch = { passes: 0 }
   state.turn = state.active[0]
   state.phase = state.options.passSkat ? 'ramschSkat' : 'playing'

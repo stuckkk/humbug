@@ -70,6 +70,9 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
     return out
   }
 
+  // Said aloud at a real table; it stays until the first trick is over.
+  const say = (seat: number): string | null => (view.hadReservation && view.phase === 'playing' && view.tricks.length === 0 ? t(view.hadReservation[seat] ? 'doko.vorbehalt' : 'doko.healthy') : null)
+
   let prompt: React.ReactNode
   let actions: React.ReactNode = null
   const turnName = ctx.name(view.turn)
@@ -211,7 +214,7 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
       ctx={ctx}
       me={me}
       handCounts={view.handCounts}
-      seat={s => ({ active: active.includes(s), badges: badges(s), tricks: view.tricks.filter(x => x.winner === s).length })}
+      seat={s => ({ active: active.includes(s), badges: badges(s), say: say(s), tricks: view.tricks.filter(x => x.winner === s).length })}
       prompt={prompt}
       actions={actions}
       hand={<Hand cards={cards} label={t('table.yourHand')} usable={usable} raised={giving ? chosen : raised} isTrump={isTrump} onCard={onCard} />}

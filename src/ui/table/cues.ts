@@ -49,10 +49,9 @@ function cardSounds(a: AnyView, b: AnyView): TableSound[] {
   return out
 }
 
-/** What the players say before and during the game. */
+/** What the players say before the game. What gets a stamp on the table is heard with that. */
 function spokenSounds(a: AnyView, b: AnyView): TableSound[] {
   if (a.game === 'skat' && b.game === 'skat') {
-    if (Number(!!b.kontra) + Number(!!b.kontra?.re) > Number(!!a.kontra) + Number(!!a.kontra?.re)) return [{ cue: 'call', after: 0, seat: b.kontra!.re ? b.declarer : b.kontra!.by }]
     if ((b.ramsch?.passes ?? 0) > (a.ramsch?.passes ?? 0)) return [{ cue: 'pass', after: 0, seat: a.turn }]
     if (a.phase !== 'bidding') return []
     if (b.auction.passed.length > a.auction.passed.length || (b.ramsch && !a.ramsch)) return [{ cue: 'pass', after: 0, seat: a.turn }]

@@ -213,6 +213,9 @@
     }
   },
   "table": {
+    "log": "Ansagen ({{count}})",
+    "logTitle": "Ansagen dieser Runde",
+    "inTrick": "Stich {{n}}",
     "round": "Runde {{round}} von {{total}}",
     "yourTurn": "Du bist dran",
     "turnOf": "{{name}} ist dran",
@@ -239,6 +242,10 @@
     "bock_other": "Bock, noch {{count}} Runden"
   },
   "doko": {
+    "allHealthy": "Alle gesund",
+    "couple": "Ein Paar",
+    "alone": "Spielt allein",
+    "takesPoverty": "Nimmt die Armut",
     "ask": "Was sagst du an?",
     "askForced": "Dein Pflichtsolo ist fällig. Welches spielst du?",
     "waitDeclare": "Die anderen überlegen noch",
@@ -322,6 +329,7 @@
     "playSolo": "Solo spielen"
   },
   "skat": {
+    "allPassed": "Alle haben gepasst",
     "bidAsk": "Dein Gebot",
     "bidFore": "Alle haben gepasst. Spielst du für 18?",
     "holdAsk": "{{name}} bietet {{value}}. Hältst du?",
@@ -437,8 +445,7 @@
   "notice": {
     "nines": "{{name}} hat fünf Neunen. Es wird neu gegeben.",
     "poverty": "Niemand nimmt die Armut von {{name}}. Es wird neu gegeben.",
-    "allPassed": "Alle haben gepasst. Der Nächste gibt.",
-    "ramsch": "Alle haben gepasst. Es wird geramscht."
+    "allPassed": "Alle haben gepasst. Der Nächste gibt."
   },
   "summary": {
     "next": "Nächste Runde",

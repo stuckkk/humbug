@@ -32,6 +32,8 @@ export interface Announcement {
   level: Level
   /** Re or Kontra only allowed as a reply, after its own deadline. */
   late: boolean
+  /** The trick it was made in, from 1. */
+  trick: number
 }
 
 export type DokoPhase = 'reservations' | 'povertyGive' | 'povertyOffer' | 'povertyReturn' | 'playing' | 'roundEnd' | 'gameOver'

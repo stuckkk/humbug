@@ -187,7 +187,7 @@ describe('announcements', () => {
     expect(announceRange(s, 1)).toBeNull()
     // … unless the other side has announced with eleven.
     s.announced.re = 1
-    s.announcements.push({ seat: 0, party: 're', level: 1, late: false })
+    s.announcements.push({ seat: 0, party: 're', level: 1, late: false, trick: 1 })
     expect(announceRange(s, 1)).toEqual({ min: 1, max: 1 })
     expect(announceRange(s, 2)).toEqual({ min: 2, max: 5 })
     s = must(s, 1, { type: 'announce', level: 1 })
