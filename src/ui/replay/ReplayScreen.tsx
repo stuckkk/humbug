@@ -104,7 +104,7 @@ export function ReplayScreen({ view, name, onClose }: { view: AnyView; name(seat
                 {tag(h.seat) && <span>{tag(h.seat)}</span>}
                 {h.points !== null && <span className={styles.points}>{t('replay.points', { count: h.points })}</span>}
               </p>
-              {h.cards.length > 0 ? <MiniHand hand={h} isTrump={replay.isTrump} /> : <p className={styles.none}>{t('durak.out')}</p>}
+              {h.cards.length > 0 ? <MiniHand hand={h} /> : <p className={styles.none}>{t('durak.out')}</p>}
             </li>
           ))}
           {view.game === 'skat' && view.skat && (

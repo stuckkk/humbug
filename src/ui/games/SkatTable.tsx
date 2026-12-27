@@ -48,7 +48,6 @@ export function SkatTable({ view, ctx }: { view: SkatView; ctx: TableContext }) 
   const selecting = pushing || (view.phase === 'declare' && mine)
   const order = declaring && contract ? contract : (view.declaration?.contract ?? 'grand')
   const rules = skatRules(order)
-  const isTrump = (c: Card) => rules.group(c) === 'trump'
   const chosen = selecting ? picked.filter(id => view.hand.some(c => c.id === id)) : []
   const reset = () => {
     setHandGame(false)
@@ -251,7 +250,6 @@ export function SkatTable({ view, ctx }: { view: SkatView; ctx: TableContext }) 
     : view.phase === 'playing' && mine && !ctx.lingering
       ? new Set(view.legal)
       : null
-  const marks = view.declaration || view.ramsch || (declaring && contract)
   const open = view.openHand && view.declarer !== me && view.openHand.length > 0 ? sortHand(view.openHand, rules) : null
 
   return (
@@ -274,7 +272,7 @@ export function SkatTable({ view, ctx }: { view: SkatView; ctx: TableContext }) 
       }
       prompt={prompt}
       actions={actions}
-      hand={<Hand cards={sortHand(view.hand, rules)} label={t('table.yourHand')} usable={usable} raised={selecting ? chosen : raised} isTrump={marks ? isTrump : undefined} onCard={onCard} />}
+      hand={<Hand cards={sortHand(view.hand, rules)} label={t('table.yourHand')} usable={usable} raised={selecting ? chosen : raised} onCard={onCard} />}
     >
       <Trick me={me} seats={view.scores.length} trick={view.trick} tricks={view.tricks} lingering={ctx.lingering} />
     </Table>

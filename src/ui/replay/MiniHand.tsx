@@ -1,4 +1,3 @@
-import type { Card } from '../../core/cards'
 import { CardFace } from '../cards/CardFace'
 import { cx, useElementSize } from '../util'
 import type { HandAt } from './replay'
@@ -7,7 +6,7 @@ import styles from './Replay.module.css'
 const EDGE = 2
 
 /** Small open cards in one row; played ones fade, those on the table stand out. */
-export function MiniHand({ hand, isTrump }: { hand: HandAt; isTrump(card: Card): boolean }) {
+export function MiniHand({ hand }: { hand: HandAt }) {
   const [ref, { width }] = useElementSize<HTMLDivElement>()
   const n = hand.cards.length
   const w = width > 440 ? 56 : 46
@@ -18,7 +17,7 @@ export function MiniHand({ hand, isTrump }: { hand: HandAt; isTrump(card: Card):
       {width > 0 &&
         hand.cards.map((c, i) => (
           <span key={c.id} className={cx(styles.card, hand.gone.has(c.id) && styles.gone, hand.onTable.has(c.id) && styles.now)} style={{ left: EDGE + i * step, width: w, height: w * 1.5 }}>
-            <CardFace card={c} mark={isTrump(c) ? 'var(--spot)' : undefined} />
+            <CardFace card={c} />
           </span>
         ))}
     </div>

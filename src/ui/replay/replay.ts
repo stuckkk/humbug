@@ -41,7 +41,6 @@ export interface Replay {
   /** The step that shows a whole trick or bout. */
   stepOf(chapter: number): number
   at(step: number): Moment
-  isTrump(card: Card): boolean
 }
 
 const idsOf = (cards: readonly Card[]) => new Set(cards.map(c => c.id))
@@ -55,7 +54,6 @@ export function trickReplay(tricks: readonly CompletedTrick[], leftover: readonl
     chapters: tricks.length,
     last: plays.length,
     stepOf: chapter => (chapter + 1) * size,
-    isTrump: c => rules.group(c) === 'trump',
     at(step) {
       const chapter = Math.ceil(step / size) - 1
       const first = Math.max(0, chapter) * size
@@ -82,7 +80,6 @@ export function boutReplay(log: readonly LoggedBout[], seats: readonly number[],
     chapters: log.length,
     last: log.length - 1,
     stepOf: chapter => chapter,
-    isTrump: c => rules.group(c) === 'trump',
     at(step) {
       const bout = log[step]
       const onTable = idsOf(bout.pairs.flatMap(p => (p.defense ? [p.attack, p.defense] : [p.attack])))

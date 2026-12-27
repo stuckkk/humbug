@@ -11,12 +11,11 @@ interface HandProps {
   /** Cards that should not be played, but can be. */
   risky?: readonly string[]
   raised: readonly string[]
-  isTrump?(card: Card): boolean
   onCard(card: Card): void
 }
 
 /** The viewer's cards in a slight fan; a very full hand takes two rows. */
-export function Hand({ cards, label, usable, risky = [], raised, isTrump, onCard }: HandProps) {
+export function Hand({ cards, label, usable, risky = [], raised, onCard }: HandProps) {
   const [ref, { width }] = useElementSize<HTMLDivElement>()
   const low = useMediaQuery('(max-height: 520px)')
   const roomy = width > 700 && !low
@@ -56,7 +55,7 @@ export function Hand({ cards, label, usable, risky = [], raised, isTrump, onCard
               }}
               onClick={() => isOpen && onCard(card)}
             >
-              <CardFace card={card} mark={isTrump?.(card) ? 'var(--spot)' : undefined} />
+              <CardFace card={card} />
             </button>
           )
         })}

@@ -228,7 +228,7 @@ export function DokoTable({ view, ctx }: { view: DokoView; ctx: TableContext }) 
       seat={s => ({ active: active.includes(s), side: sides[s], badges: badges(s), say: say(s), tricks: view.tricks.filter(x => x.winner === s).length })}
       prompt={prompt}
       actions={actions}
-      hand={<Hand cards={cards} label={t('table.yourHand')} usable={usable} raised={giving ? chosen : raised} isTrump={isTrump} onCard={onCard} />}
+      hand={<Hand cards={cards} label={t('table.yourHand')} usable={usable} raised={giving ? chosen : raised} onCard={onCard} />}
     >
       <Trick me={me} seats={4} trick={view.trick} tricks={view.tricks} lingering={ctx.lingering} />
     </Table>

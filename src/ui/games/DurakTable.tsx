@@ -198,7 +198,6 @@ export function DurakTable({ view, ctx }: { view: DurakView; ctx: TableContext }
           usable={(usable.size > 0 || view.canBluff.length > 0) && !ctx.lingering ? usable : null}
           risky={view.canBluff}
           raised={selected ? [selected] : raised}
-          isTrump={c => c.suit === view.trump}
           onCard={c => {
             setPicking(false)
             if (selected === c.id) setChoice(null)
