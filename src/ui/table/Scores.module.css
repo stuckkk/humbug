@@ -37,6 +37,32 @@
   font-weight: 700;
 }
 
+/* Phones: everyone at the table in view at once, with the marks above the names. */
+@media (max-width: 560px) {
+  .sheet {
+    table-layout: fixed;
+  }
+
+  .sheet th,
+  .sheet td {
+    padding-inline: 4px;
+  }
+
+  .sheet th:first-child {
+    width: 4.3em;
+  }
+
+  .sheet thead th {
+    font-size: 0.9rem;
+    vertical-align: bottom;
+  }
+
+  .sheet thead svg {
+    display: block;
+    margin: 0 0 2px auto;
+  }
+}
+
 .minus {
   color: #b32c1e;
 }

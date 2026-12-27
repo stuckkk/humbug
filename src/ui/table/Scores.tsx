@@ -1,51 +1,58 @@
 import { useTranslation } from 'react-i18next'
 import type { AnyView } from '../../games/registry'
 import { cx, plain, signed } from '../util'
+import { Course, SeatMark } from './Course'
 import styles from './Scores.module.css'
 
 const tone = (n: number) => (n < 0 ? styles.minus : undefined)
 
-/** Every round of the session in one table. */
+/** Every round of the session in one table, below the course it took. */
 export function ScoreSheet({ view, name }: { view: AnyView; name(seat: number): string }) {
   const { t } = useTranslation()
   if (view.history.length === 0) return <p>{t('scores.empty')}</p>
+  // One round makes no course yet; until then the names need no marks either.
+  const course = view.history.length > 1
   return (
-    <div className={styles.scroll}>
-      <table className={styles.sheet}>
-        <thead>
-          <tr>
-            <th scope="col">{t('scores.round')}</th>
-            {view.scores.map((_, i) => (
-              <th key={i} scope="col" className={cx(i === view.seat && styles.me)}>
-                {name(i)}
-              </th>
+    <>
+      {course && <Course view={view} />}
+      <div className={styles.scroll}>
+        <table className={styles.sheet}>
+          <thead>
+            <tr>
+              <th scope="col">{t('scores.round')}</th>
+              {view.scores.map((_, i) => (
+                <th key={i} scope="col" className={cx(i === view.seat && styles.me)}>
+                  {course && <SeatMark seat={i} />}
+                  {name(i)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {view.history.map(r => (
+              <tr key={r.round}>
+                <th scope="row">{r.round}</th>
+                {r.deltas.map((d, i) => (
+                  <td key={i} className={tone(d)}>
+                    {d === 0 ? '0' : signed(d)}
+                  </td>
+                ))}
+              </tr>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {view.history.map(r => (
-            <tr key={r.round}>
-              <th scope="row">{r.round}</th>
-              {r.deltas.map((d, i) => (
-                <td key={i} className={tone(d)}>
-                  {d === 0 ? '0' : signed(d)}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">{t('scores.total')}</th>
+              {view.scores.map((s, i) => (
+                <td key={i} className={tone(s)}>
+                  {plain(s)}
                 </td>
               ))}
             </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">{t('scores.total')}</th>
-            {view.scores.map((s, i) => (
-              <td key={i} className={tone(s)}>
-                {plain(s)}
-              </td>
-            ))}
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+          </tfoot>
+        </table>
+      </div>
+    </>
   )
 }
 

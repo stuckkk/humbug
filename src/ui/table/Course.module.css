@@ -1,0 +1,23 @@
+.course {
+  margin: 0 0 14px;
+}
+
+.course figcaption {
+  margin-bottom: 4px;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.course svg {
+  display: block;
+  font-size: 13px;
+  fill: var(--ink-2);
+}
+
+.mark {
+  flex: none;
+  width: 15px;
+  height: 16px;
+  margin-right: 5px;
+  vertical-align: -0.12em;
+}
