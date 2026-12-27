@@ -763,6 +763,15 @@
   },
   "settings": {
     "title": "Einstellungen",
+    "cardStyle": "Karten",
+    "cardStyles": {
+      "woodcut": "Holzschnitt",
+      "standard": "Klassisch",
+      "brush": "Pinsel",
+      "quiet": "Schlicht",
+      "club": "Club",
+      "stitch": "Kreuzstich"
+    },
     "music": "Musik",
     "musicHint": "Am Tisch, vor und während des Spiels",
     "musicStyle": "Musikstil",

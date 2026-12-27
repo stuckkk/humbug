@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { holdMusic } from '../audio/music'
+import { cardOf } from '../core/cards'
 import { GAME_IDS, type GameId } from '../core/ids'
-import { MUSIC_STYLES, MUSIC_VOLUMES, updateSettings, useSettings, type ClientSettings } from '../settings/clientSettings'
+import { CARD_STYLES, MUSIC_STYLES, MUSIC_VOLUMES, updateSettings, useSettings, type ClientSettings } from '../settings/clientSettings'
+import { CardBack, CardFace } from './cards/CardFace'
 import { Choice, LanguageToggle, Switch } from './Controls'
 import styles from './Sheets.module.css'
 
@@ -33,6 +35,34 @@ export function AllRules() {
   )
 }
 
+/** Shown for each style: a back, a number and a court. */
+const SAMPLES = [cardOf('S10'), cardOf('HQ')]
+
+function CardStylePicker() {
+  const { t } = useTranslation()
+  const { cardStyle } = useSettings()
+  return (
+    <div className={styles.cardStyles} role="radiogroup" aria-label={t('settings.cardStyle')}>
+      <span>{t('settings.cardStyle')}</span>
+      {CARD_STYLES.map(style => (
+        <button key={style} type="button" role="radio" aria-checked={style === cardStyle} onClick={() => updateSettings({ cardStyle: style })}>
+          <span className={styles.fan} aria-hidden>
+            <span>
+              <CardBack style={style} />
+            </span>
+            {SAMPLES.map(card => (
+              <span key={card.id}>
+                <CardFace card={card} style={style} />
+              </span>
+            ))}
+          </span>
+          {t(`settings.cardStyles.${style}`)}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function SettingsForm() {
   const { t } = useTranslation()
   const s = useSettings()
@@ -40,6 +70,7 @@ export function SettingsForm() {
   useEffect(holdMusic, [])
   return (
     <div>
+      <CardStylePicker />
       <Switch label={t('settings.music')} hint={t('settings.musicHint')} checked={s.music} onChange={music => updateSettings({ music })} />
       {s.music && (
         <>

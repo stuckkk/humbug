@@ -763,6 +763,15 @@
   },
   "settings": {
     "title": "Settings",
+    "cardStyle": "Cards",
+    "cardStyles": {
+      "woodcut": "Woodcut",
+      "standard": "Standard",
+      "brush": "Brush",
+      "quiet": "Quiet",
+      "club": "Club",
+      "stitch": "Cross-stitch"
+    },
     "music": "Music",
     "musicHint": "At the table, before and during the game",
     "musicStyle": "Music style",

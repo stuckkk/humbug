@@ -6,8 +6,13 @@ export type MusicStyle = (typeof MUSIC_STYLES)[number]
 const FORMER_STYLES: Record<string, MusicStyle> = { lounge: 'jazz', tavern: 'swing', suspense: 'noir' }
 export const MUSIC_VOLUMES = ['low', 'medium', 'high'] as const
 
+/** How the cards look; the drawings are in src/ui/cards/decks. */
+export const CARD_STYLES = ['woodcut', 'standard', 'brush', 'quiet', 'club', 'stitch'] as const
+export type CardStyle = (typeof CARD_STYLES)[number]
+
 /** Per-browser preferences (nothing here is sent to the server). */
 export interface ClientSettings {
+  cardStyle: CardStyle
   /** 'system' follows prefers-reduced-motion. */
   motion: 'system' | 'on' | 'off'
   sound: boolean
@@ -36,6 +41,7 @@ export function parseSettings(raw: string | null, touch = false): ClientSettings
   const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback)
   const oneOf = <T,>(v: unknown, all: readonly T[], fallback: T): T => (all.includes(v as T) ? (v as T) : fallback)
   return {
+    cardStyle: oneOf(s.cardStyle, CARD_STYLES, 'woodcut'),
     motion: s.motion === 'on' || s.motion === 'off' ? s.motion : 'system',
     sound: bool(s.sound, true),
     music: bool(s.music, false),

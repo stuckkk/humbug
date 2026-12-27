@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import styles from './App.module.css'
 import { holdMusic } from './audio/music'
 import { useSession } from './network/useSession'
+import { useSettings } from './settings/clientSettings'
+import { preloadPictures } from './ui/cards/decks/pictures'
 import { GameScreen } from './ui/GameScreen'
 import { Home } from './ui/Home'
 import { Lobby } from './ui/Lobby'
@@ -13,6 +15,9 @@ export default function App() {
   const { room, view, seatId } = session
   const inRoom = !!room && room.seats.some(s => s.id === seatId)
 
+  const { cardStyle } = useSettings()
+
+  useEffect(() => preloadPictures(cardStyle), [cardStyle])
   useEffect(() => (inRoom ? holdMusic() : undefined), [inRoom])
 
   let screen
