@@ -4,16 +4,23 @@
   align-items: center;
   gap: 14px;
   margin: auto;
-  width: min(100%, 560px);
+  width: 100%;
 }
 
+.sheet {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* In view as a whole where that leaves it readable. */
 .print {
   display: block;
-  width: 100%;
+  width: min(100%, 580px, max(440px, (100dvh - 100px) * var(--shape)));
   height: auto;
   border-radius: 3px;
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
-  animation: print 0.9s cubic-bezier(0.3, 0, 0.3, 1);
+  animation: print 0.7s cubic-bezier(0.3, 0, 0.3, 1);
 }
 
 /* The sheet comes out of the press from the top. */
@@ -28,12 +35,37 @@
   }
 }
 
+/* A story is stamped onto the sheet when its turn has come. Only by class, so that a saved image is always complete. */
+.part {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stamp 0.28s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.hidden {
+  visibility: hidden;
+  animation: none;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 10px;
   border-radius: 8px;
   background: var(--deep);
+}
+
+.actions p {
+  flex-basis: 100%;
+  text-align: center;
 }

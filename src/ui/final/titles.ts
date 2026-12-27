@@ -36,6 +36,9 @@ const times = <T>(list: readonly T[], test: (x: T) => boolean): number => list.f
 /** Places after each round; those with the same score share one. */
 export const placesOf = (totals: readonly number[]): number[] => totals.map(s => 1 + times(totals, x => x > s))
 
+/** Steps in which the final sheet is told: everyone but a sole winner, the news, the headline. */
+export const stepsOf = ({ scores }: { scores: readonly number[] }): number => scores.length + (times(placesOf(scores), p => p === 1) === 1 ? 1 : 2)
+
 /** The longest row of rounds that pass the test. */
 function longest(history: readonly BaseRecord[], test: (r: BaseRecord) => boolean): number {
   let best = 0

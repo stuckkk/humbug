@@ -48,3 +48,6 @@ export const cx = (...names: (string | false | null | undefined)[]): string => n
 /** "+3", "−2", "0" with a real minus sign. */
 export const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0')
 export const plain = (n: number): string => (n < 0 ? `−${-n}` : String(n))
+
+/** "Anna, Ben and Cem" in the language of the interface. */
+export const listOf = (names: readonly string[], language: string): string => new Intl.ListFormat(language === 'en' ? 'en-GB' : language).format(names)

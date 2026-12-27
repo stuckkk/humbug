@@ -19,6 +19,7 @@ import { useCues, useLinger } from './table/hooks'
 import { ScoreSheet } from './table/Scores'
 import type { TableContext } from './table/Table'
 import { isOver } from './table/turns'
+import { listOf } from './util'
 
 type Sheet = 'scores' | 'rules' | 'settings' | 'leave'
 
@@ -44,27 +45,39 @@ function Headline({ view }: { view: AnyView }) {
 
 /** The result of a round, or of the whole session. */
 function Summary({ view, session, name, onLook }: { view: AnyView; session: Session; name(seat: number): string; onLook(): void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const room = session.room!
   const isHost = room.hostId === session.seatId
   const final = view.phase === 'gameOver'
   const best = Math.max(...view.scores)
   const winners = view.scores.flatMap((s, i) => (s === best ? [name(i)] : []))
   const waiting = view.ready.filter(r => !r).length
-  const [printed, setPrinted] = useState(false)
+  // The session ends with the final sheet; the last round's result lies behind it.
+  const [printed, setPrinted] = useState(true)
+  const [seen, setSeen] = useState(false)
+  const onSeen = useCallback(() => setSeen(true), [])
   const again = final && isHost && (
     <button type="button" className="btn" onClick={() => session.send({ type: 'newGame' })}>
       {t('summary.again')}
     </button>
   )
+  const waitHost = final && !isHost && <p>{t('summary.waitHost', { name: room.seats.find(s => s.id === room.hostId)?.name ?? '?' })}</p>
   if (final && printed) {
     return (
-      <div className={styles.veil}>
-        <FinalSheet view={view} name={name}>
+      <div className={`${styles.veil} ${styles.reading}`}>
+        <FinalSheet view={view} name={name} seen={seen} onSeen={onSeen}>
           {again}
-          <button type="button" className="btn" onClick={() => setPrinted(false)}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              onSeen()
+              setPrinted(false)
+            }}
+          >
             {t('final.back')}
           </button>
+          {waitHost}
         </FinalSheet>
       </div>
     )
@@ -74,7 +87,7 @@ function Summary({ view, session, name, onLook }: { view: AnyView; session: Sess
       <section className={`sheet ${styles.summary}`} aria-live="polite">
         {final && (
           <p className={styles.final}>
-            {t('summary.final')}: {t(winners.length > 1 ? 'summary.winners' : 'summary.winner', { names: winners.join(', ') })}
+            {t('summary.final')}: {t(winners.length > 1 ? 'summary.winners' : 'summary.winner', { names: listOf(winners, i18n.language) })}
           </p>
         )}
         <RoundResult view={view} name={name} />
@@ -90,7 +103,7 @@ function Summary({ view, session, name, onLook }: { view: AnyView; session: Sess
             </button>
           )}
           {again}
-          {final && !isHost && <p>{t('summary.waitHost', { name: room.seats.find(s => s.id === room.hostId)?.name ?? '?' })}</p>}
+          {waitHost}
           {replayOf(view) && (
             <button type="button" className="btn" onClick={onLook}>
               {t('summary.look')}

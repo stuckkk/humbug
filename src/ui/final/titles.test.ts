@@ -63,8 +63,9 @@ describe('titles', () => {
       for (const title of TITLES) {
         expect(texts.titles[title]).toBeTruthy()
         expect(texts.why[title] ?? texts.why[`${title}_other`]).toBeTruthy()
-        // Both stand in one line of the sheet.
-        expect(texts.titles[title].length + (texts.why[title] ?? texts.why[`${title}_other`]).length).toBeLessThanOrEqual(66)
+        // In large type, in at most two lines of a column, with a sentence or two below.
+        expect(texts.titles[title].length).toBeLessThanOrEqual(32)
+        expect((texts.why[title] ?? texts.why[`${title}_other`]).length).toBeLessThanOrEqual(90)
       }
     }
   })

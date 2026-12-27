@@ -80,6 +80,11 @@
   animation: fade 0.2s ease-out;
 }
 
+/* The sheet needs the width of a phone for its type. */
+.reading {
+  padding: 16px 8px;
+}
+
 @keyframes fade {
   from {
     opacity: 0;
