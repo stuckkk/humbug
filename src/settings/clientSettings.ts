@@ -7,7 +7,7 @@ const FORMER_STYLES: Record<string, MusicStyle> = { lounge: 'jazz', tavern: 'swi
 export const MUSIC_VOLUMES = ['low', 'medium', 'high'] as const
 
 /** How the cards look; the drawings are in src/ui/cards/decks. */
-export const CARD_STYLES = ['woodcut', 'standard', 'brush', 'quiet', 'club', 'stitch'] as const
+export const CARD_STYLES = ['woodcut', 'window', 'ink', 'quiet', 'club', 'stitch'] as const
 export type CardStyle = (typeof CARD_STYLES)[number]
 
 /** Per-browser preferences (nothing here is sent to the server). */

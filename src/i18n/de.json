@@ -766,8 +766,8 @@
     "cardStyle": "Karten",
     "cardStyles": {
       "woodcut": "Holzschnitt",
-      "standard": "Klassisch",
-      "brush": "Pinsel",
+      "window": "Fenster",
+      "ink": "Tusche",
       "quiet": "Schlicht",
       "club": "Club",
       "stitch": "Kreuzstich"

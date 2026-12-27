@@ -766,8 +766,8 @@
     "cardStyle": "Cards",
     "cardStyles": {
       "woodcut": "Woodcut",
-      "standard": "Standard",
-      "brush": "Brush",
+      "window": "Window",
+      "ink": "Ink",
       "quiet": "Quiet",
       "club": "Club",
       "stitch": "Cross-stitch"

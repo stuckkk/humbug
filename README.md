@@ -82,7 +82,7 @@ npm test             # rules, bot simulations, server, translations
 npm run lint
 npx tsx scripts/arena.ts skat 100    # Sharp against Relaxed
 npx tsx scripts/titleStats.ts 100   # How often each title of the final sheet is given
-npx tsx --tsconfig tsconfig.node.json scripts/cardPictures.tsx   # Draws the court cards of the Brush deck again
+npx tsx scripts/cardPictures.ts     # Draws the pictures of the Window and Ink decks again
 ```
 
 - `src/core`: cards, random numbers, trick rules and the `GameModule` interface every game implements
@@ -90,6 +90,6 @@ npx tsx --tsconfig tsconfig.node.json scripts/cardPictures.tsx   # Draws the cou
 - `src/audio`: sound effects and music, all made in the browser: `themes/` holds the written pieces, `arrange.ts` turns
   them into whole arrangements, `compose.ts` makes up the calm music, `instruments.ts` plays the notes, `music.ts` schedules them
 - `src/ui`: shared screens and table; what differs per game is in `src/ui/games`, the final sheet and its titles in `src/ui/final`
-- `src/ui/cards/decks`: the card styles a player can choose; the pictures of the standard deck are Adrian Kennard's
-  playing cards (https://www.me.uk/cards/, CC0)
+- `src/ui/cards/decks`: the card styles a player can choose; the letters of the Ink deck are
+  outlines of Noto Serif (SIL Open Font License)
 - `src/network`, `server/src`: protocol, rooms, reconnects and bot timing; contains no game rules
