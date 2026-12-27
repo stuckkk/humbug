@@ -19,6 +19,7 @@ describe.each(GAME_IDS)('%s', game => {
         expect(first.length).toBeLessThanOrEqual(4)
         const rounds = first.map(n => n.round)
         expect(rounds).toEqual([...new Set(rounds)].sort((a, b) => a - b))
+        expect(new Set(first.map(n => n.code)).size).toBe(first.length)
         for (const n of first) {
           expect(views[0].history.some(r => r.round === n.round)).toBe(true)
           expect(n.seat === null || n.seat < seats).toBe(true)
@@ -42,6 +43,13 @@ describe('news', () => {
     const named = (title: string) => [0, 1].map(seat => ({ seat, title, count: 1 })) as ReturnType<typeof awards>
     expect(newsOf(view, named('salt'))).toContainEqual({ code: 'lead', round: 3, seat: 0, count: 1 })
     expect(newsOf(view, named('frontRunner')).map(n => n.code)).not.toContain('lead')
+  })
+  it('reports what the engine counted, unless a title does', () => {
+    const history = [[0, 2, 0, 0], [0, 0, 0, 0]].map((foxCaught, i) => ({ round: i + 1, totals: [0, 0, 0, 0], deltas: [0, 0, 0, 0], points: {}, items: [], tally: { foxCaught, said: [0, 0, 0, 0] } }))
+    const view = { game: 'doppelkopf', scores: [0, 0, 0, 0], history } as unknown as AnyView
+    const named = (title: string) => [0, 1, 2, 3].map(seat => ({ seat, title, count: 1 })) as ReturnType<typeof awards>
+    expect(newsOf(view, named('salt'))).toEqual([{ code: 'fox', round: 1, seat: 1, count: 2 }])
+    expect(newsOf(view, named('foxThief'))).toEqual([])
   })
   it('makes the weather from the gap at the top', () => {
     expect(weatherOf([20, 19, -40])).toBe('storm')

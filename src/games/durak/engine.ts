@@ -2,6 +2,7 @@ import type { Card } from '../../core/cards'
 import { notReady, type Result } from '../../core/game'
 import { nextRandom, shuffle } from '../../core/rng'
 import { canBeat, durakDeck, HAND_SIZE, rankValue } from './rules'
+import { tallyOf } from './tally'
 import type { DurakAction, DurakOptions, DurakState } from './types'
 
 export function createGame(seats: number, options: DurakOptions, seed: number): DurakState {
@@ -69,6 +70,7 @@ function deal(state: DurakState): void {
   state.log = []
   state.untouched = true
   state.calls = []
+  state.passedOn = Array(n).fill(0)
   state.caught = Array(n).fill(false)
   const previous = state.history[state.history.length - 1]
   if (state.options.durakDefends && previous && previous.durak !== null) state.attacker = (previous.durak + n - 1) % n
@@ -211,6 +213,8 @@ function settle(state: DurakState): void {
     state.discard.push(...cards)
     state.untouched = false
   }
+  const unnoticed = state.unnoticed ?? state.hands.map(() => 0)
+  state.unnoticed = unnoticed.map((x, s) => x + state.table.filter(p => p.by === s && state.bluffs.includes(p.attack.id)).length)
   const taken = state.taking
   state.table = []
 
@@ -236,7 +240,7 @@ function settle(state: DurakState): void {
 function endRound(state: DurakState, durak: number | null): void {
   const deltas = state.scores.map((_, i) => (i === durak ? -1 : 0))
   state.scores = state.scores.map((s, i) => s + deltas[i])
-  state.history.push({ round: state.round, deltas, totals: [...state.scores], durak, order: [...state.out] })
+  state.history.push({ round: state.round, deltas, totals: [...state.scores], durak, order: [...state.out], ...(state.log && { tally: tallyOf(state) }) })
   state.phase = state.round >= state.totalRounds ? 'gameOver' : 'roundEnd'
 }
 
@@ -305,6 +309,7 @@ export function act(state: DurakState, seat: number, action: DurakAction): strin
       if (!passOnCards(state, seat).includes(card)) return 'CANNOT_PASS_ON'
       remove(state, seat, card)
       state.table.push({ attack: card, by: seat, defense: null })
+      state.passedOn = (state.passedOn ?? state.hands.map(() => 0)).map((x, i) => x + Number(i === seat))
       state.attacker = seat
       state.defender = nextIn(state, seat)
       state.passed = state.passed.map(() => false)

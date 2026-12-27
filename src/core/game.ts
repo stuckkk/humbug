@@ -16,6 +16,8 @@ export interface BaseRecord {
   round: number
   deltas: number[]
   totals: number[]
+  /** Counts by seat for the final sheet, only of what is open after the round. Missing in games saved before there were any. */
+  tally?: Record<string, number[]>
 }
 
 /** What every game's view shares, so the common screens can show any of them. */

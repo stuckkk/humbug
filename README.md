@@ -81,6 +81,7 @@ npm run dev          # Vite on :5173 with hot reload, proxies /ws to :8080
 npm test             # rules, bot simulations, server, translations
 npm run lint
 npx tsx scripts/arena.ts skat 100    # Sharp against Relaxed
+npx tsx scripts/titleStats.ts 100   # How often each title of the final sheet is given
 ```
 
 - `src/core`: cards, random numbers, trick rules and the `GameModule` interface every game implements

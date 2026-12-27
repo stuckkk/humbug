@@ -3,6 +3,7 @@ import { notReady, type Result } from '../../core/game'
 import { nextRandom, shuffle } from '../../core/rng'
 import { legalCards, winningPlay, type TrickRules } from '../../core/trick'
 import { BIDS, cleanDeclaration, evaluate, skatDeck, skatRules } from './rules'
+import { tallyOf } from './tally'
 import type { SkatAction, SkatOptions, SkatRecord, SkatState } from './types'
 
 export function createGame(seats: number, options: SkatOptions, seed: number): SkatState {
@@ -305,6 +306,7 @@ function endRound(state: SkatState): void {
   }
   record.deltas.forEach((d, i) => (state.scores[i] += d))
   record.totals = [...state.scores]
+  record.tally = tallyOf(state)
   if (state.bockLeft > 0) state.bockLeft -= 1
   if (state.options.bock && state.declaration) {
     const d = state.declaration

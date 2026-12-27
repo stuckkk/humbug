@@ -88,6 +88,10 @@ export interface DurakState extends BaseState {
   resting: string[]
   /** Cards that went back to a hand in this attack. */
   returned: string[]
+  /** Attacks passed on since the deal, by seat. */
+  passedOn?: number[]
+  /** Bluffs nobody called in the whole session, by seat. Secret until it is over. */
+  unnoticed?: number[]
   /** Seats caught bluffing since the deal; they cannot bluff again. */
   caught: boolean[]
   /** Seats that called a proper card in this attack; they cannot call again. */
@@ -133,6 +137,8 @@ export interface DurakView extends BaseView {
   canCall: string[]
   caught: boolean[]
   calls: HumbugCall[]
+  /** By seat, once the session is over: bluffs nobody called. */
+  unnoticed: number[] | null
   /** For each of the viewer's cards: the attack cards it can beat now. */
   canDefend: Record<string, string[]>
   canPassOn: string[]

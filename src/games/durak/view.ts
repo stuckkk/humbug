@@ -46,6 +46,7 @@ export function viewFor(state: DurakState, seat: number): DurakView {
     canCall: callableCards(state, seat).map(c => c.id),
     caught: state.caught ?? [],
     calls: state.calls ?? [],
+    unnoticed: state.phase === 'gameOver' ? (state.unnoticed ?? null) : null,
     canDefend,
     canPassOn: passOnCards(state, seat).map(c => c.id),
     canTake: canTake(state, seat),

@@ -6,11 +6,11 @@ import { placesOf, type Award, type Title } from './titles'
 export const NEWS = [
   'lead', 'bigWin', 'bigLoss', 'opening', 'finale',
   // Doppelkopf
-  'soloWon', 'soloLost', 'silentWon', 'silentLost', 'split', 'oneEye', 'noTrick',
+  'soloWon', 'soloLost', 'silentWon', 'silentLost', 'split', 'oneEye', 'noTrick', 'fox', 'charlie', 'charlieCaught', 'fat', 'poverty', 'boast',
   // Skat
   'grand', 'nullWon', 'overbid', 'half', 'march',
   // Durak
-  'again', 'draw', 'firstFool', 'lastFool',
+  'again', 'draw', 'firstFool', 'lastFool', 'pile', 'exposed', 'falseAlarm',
 ] as const
 export type NewsCode = (typeof NEWS)[number]
 
@@ -33,6 +33,15 @@ const SAID: Partial<Record<NewsCode, readonly Title[]>> = {
   nullWon: ['nothing'],
   overbid: ['overbid'],
   again: ['encore'],
+  fox: ['foxThief'],
+  charlie: ['charlie'],
+  charlieCaught: ['kidnapper'],
+  fat: ['fatCatch'],
+  poverty: ['churchMouse'],
+  boast: ['bigMouth'],
+  pile: ['bulkBuyer'],
+  exposed: ['pinocchio'],
+  falseAlarm: ['criedHumbug'],
 }
 
 type Add = (code: NewsCode, weight: number, round: number, seat?: number | null, count?: number) => void
@@ -60,9 +69,18 @@ function fromScores(history: readonly BaseRecord[], add: Add): void {
   }
 }
 
+/** Things the engine counted in single rounds; `least` keeps out what happens all the time. */
+function fromTally(history: readonly BaseRecord[], add: Add, codes: readonly [NewsCode, string, number, number][]): void {
+  for (const r of history) {
+    for (const [code, counted, weight, least] of codes) r.tally?.[counted]?.forEach((n, s) => n >= least && add(code, weight, r.round, s, n))
+  }
+}
+
 function fromGame(view: AnyView, add: Add): void {
   if (view.game === 'doppelkopf') {
+    fromTally(view.history, add, [['charlieCaught', 'charlieCaught', 0.68, 1], ['fat', 'fat', 0.66, 1], ['poverty', 'poor', 0.62, 1], ['fox', 'foxCaught', 0.52, 1], ['charlie', 'charlie', 0.5, 1]])
     for (const r of view.history) {
+      r.tally?.said.forEach((n, s) => n >= 1 && r.deltas[s] < 0 && add('boast', 0.48 + 0.05 * n, r.round, s))
       const { re } = r.points
       if (r.solo && r.soloist !== null && r.winner) {
         const won = r.winner === 're'
@@ -87,6 +105,10 @@ function fromGame(view: AnyView, add: Add): void {
     }
   } else {
     const h = view.history
+    fromTally(h, add, [['falseAlarm', 'wrong', 0.62, 1], ['exposed', 'caught', 0.5, 1]])
+    // Only the first of the biggest piles, or every session would be full of them.
+    const pile = Math.max(8, ...h.flatMap(r => r.tally?.pile ?? []))
+    fromTally(h.filter(r => r.tally?.pile.includes(pile)).slice(0, 1), add, [['pile', 'pile', 0.6, pile]])
     h.forEach((r, i) => {
       if (r.durak === null) add('draw', 0.9, r.round)
       else if (i > 0 && h[i - 1].durak === r.durak) add('again', 0.7, r.round, r.durak)
@@ -96,7 +118,7 @@ function fromGame(view: AnyView, add: Add): void {
   }
 }
 
-/** The moments of a session most worth telling, at most one from each round, in the order they happened. */
+/** The moments of a session most worth telling, at most one from each round and none told twice, in the order they happened. */
 export function newsOf(view: AnyView, awards: readonly Award[], most = 4): News[] {
   const found: (News & { weight: number })[] = []
   const add: Add = (code, weight, round, seat = null, count = 1) => {
@@ -111,7 +133,7 @@ export function newsOf(view: AnyView, awards: readonly Award[], most = 4): News[
   const out: News[] = []
   for (const { code, round, seat, count } of found) {
     if (out.length === most) break
-    if (out.some(n => n.round === round) || out.filter(n => n.code === code).length === (seat === null ? 1 : 2)) continue
+    if (out.some(n => n.round === round || n.code === code)) continue
     out.push({ code, round, seat, count })
   }
   return out.sort((a, b) => a.round - b.round)

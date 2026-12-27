@@ -117,7 +117,7 @@ export function Newspaper({ view, name, svgRef, shown }: NewspaperProps) {
   const news = newsOf(view, given)
 
   const title = (s: number) => t(`final.titles.${given[s].title}`)
-  const why = (s: number) => t(`final.why.${given[s].title}`, { count: given[s].count, of: rounds })
+  const why = (s: number) => t(`final.why.${given[s].title}`, { count: given[s].count, n: plain(given[s].count), of: rounds })
   const score = (s: number) => (view.game === 'durak' ? t('durak.times', { count: -view.scores[s] }) : plain(view.scores[s]))
   const part = (step: number) => cx(styles.part, shown < step && styles.hidden)
 

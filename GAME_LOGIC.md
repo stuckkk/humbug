@@ -13,6 +13,8 @@ Skatordnung (ISkO) for Skat. There is no official rulebook for Durak.
 - Once a round is over all its cards are open: everyone can look at the starting hands and go through
   the tricks (in Durak: the bouts, with the hands at the start of each) until the next deal.
 - Highest total wins the session; equal totals share a place.
+- For the final sheet every finished round keeps a few counts per player (caught foxes, bids, cards picked
+  up). They only repeat what the open cards of that round show; the one exception is in 4.4.
 
 ## 2. Doppelkopf (4 seats, `src/games/doppelkopf/`)
 
@@ -191,6 +193,8 @@ and gets −1. If the last cards go at the same time, nobody is the Durak.
   who was caught may still do that with another card. All calls and how they ended are public, also
   that a card only rested on another bluff. Everyone who could still bluff is asked before an attack
   ends, and a defender who picks up is asked again about each card added after that.
+- Bluffs that nobody called stay secret, also after the round. Only when the whole session is over is it told
+  how many each player got away with, without the cards.
 
 ### 4.5 Options
 | Option | Default | Effect |
@@ -227,4 +231,5 @@ Points where groups differ. They work as described above and are easy to change.
 10. **Memory:** during a round the app shows only the last trick, but the data sent to a browser includes all cards
    already played face up, because bots use the same data.
 11. **Open cards after the round:** everyone sees all hands, also those of a lost Null that ended early.
-   Cards that were bluffs in Durak are not marked.
+   Cards that were bluffs in Durak are not marked. Decided: how many bluffs of each player went unnoticed is
+   told once, when the session is over (4.4).

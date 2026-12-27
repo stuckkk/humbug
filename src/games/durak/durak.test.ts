@@ -274,10 +274,46 @@ describe('sessions played by bots', () => {
           const open = new Set([...s.known.flat().map(c => c.id), s.trumpCard.id])
           const hidden = [...s.stock, ...s.hands.filter((_, i) => i !== seat).flat()].filter(c => !open.has(c.id))
           for (const c of hidden) if (text.includes(`"${c.id}"`)) throw new Error(`seat ${seat} sees ${c.id}`)
-          if (text.includes('"rng"') || text.includes('"stock"') || text.includes('"passed"') || text.includes('"bluffs"') || text.includes('"wrongCall"')) throw new Error('secret field')
+          if (text.includes('"rng"') || text.includes('"stock"') || text.includes('"passed"') || text.includes('"bluffs"') || text.includes('"wrongCall"') || !text.includes('"unnoticed":null')) throw new Error('secret field')
         }
       })
     }
+  })
+  it('counts what everyone did in a round', () => {
+    for (let seed = 0; seed < 60; seed++) {
+      const seats = 2 + (seed % 5)
+      const unnoticed: number[] = []
+      const { state } = playSession('durak', seats, { ...DEFAULT_OPTIONS, bluffing: true, passing: true, rounds: 3 }, seed, undefined, x => {
+        const s = x as DurakState
+        const told = s.hands.map((_, i) => viewFor(s, i).unnoticed)
+        if (s.phase !== 'gameOver') {
+          for (const n of told) expect(n).toBeNull()
+        } else unnoticed.push(...told[0]!)
+        if (s.phase === 'playing') return
+        const tally = s.history[s.history.length - 1].tally!
+        const sum = (code: string) => tally[code].reduce((a, b) => a + b, 0)
+        const all = s.log!.flatMap(b => b.pairs)
+        expect(sum('beaten')).toBe(all.filter(p => p.defense).length)
+        expect(sum('added')).toBe(all.length - s.log!.length)
+        expect(sum('picked') + s.discard.length).toBe(all.length + sum('beaten'))
+        expect(sum('right')).toBe(sum('caught'))
+        expect(sum('right') + sum('wrong')).toBe(s.calls.length)
+        tally.pile.forEach((n, i) => expect(n).toBeLessThanOrEqual(tally.picked[i]))
+        tally.ruffed.forEach((n, i) => expect(n).toBeLessThanOrEqual(tally.beaten[i]))
+      })
+      expect(unnoticed).toHaveLength(seats)
+      expect((state as DurakState).history).toHaveLength(3)
+    }
+  })
+  it('counts a bluff nobody called, and not one that was', () => {
+    const start = setup(['S6 D8 C10', 'S7 D9 D10', 'H6 H7 CA'], 'C9 C7', { bluffing: true })
+    const bluffed = run(start, [0, { type: 'attack', card: 'S6' }], [1, { type: 'defend', card: 'S7', target: 'S6' }], [0, { type: 'attack', card: 'D8' }])
+    const beaten = run(bluffed, [1, { type: 'defend', card: 'D9', target: 'D8' }])
+    let done = beaten
+    for (let i = 0; done.bouts === 0 && i < 6; i++) for (const s of seatsToAct(done)) done = apply(done, s, { type: 'done' }).ok ? run(done, [s, { type: 'done' }]) : done
+    expect(done).toMatchObject({ bouts: 1, unnoticed: [1, 0, 0] })
+    expect(run(bluffed, [2, { type: 'call', card: 'D8' }]).calls).toHaveLength(1)
+    expect(viewFor(done, 1).unnoticed).toBeNull()
   })
   it('uses the right deck sizes', () => {
     expect([24, 36, 52].map(n => durakDeck(n as 24).length)).toEqual([24, 36, 52])

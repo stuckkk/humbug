@@ -241,6 +241,24 @@ describe('compulsory solos', () => {
 })
 
 describe('sessions played by bots', () => {
+  it('counts what everyone did in a round', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      playSession('doppelkopf', 4, { ...DEFAULT_OPTIONS, rounds: 4 }, seed, undefined, raw => {
+        const s = raw as DokoState
+        if (s.phase !== 'roundEnd' && s.phase !== 'gameOver') return
+        const r = s.history[s.history.length - 1]
+        const t = r.tally!
+        const sum = (code: string) => t[code].reduce((a, b) => a + b, 0)
+        expect(sum('points')).toBe(240)
+        expect(sum('tricks')).toBe(12)
+        expect(sum('foxCaught')).toBe(sum('foxLost'))
+        expect(sum('said')).toBe(s.announcements.length)
+        if (r.solo) return expect(sum('trumps') + sum('foxCaught') + sum('fat')).toBe(0)
+        const items = (code: string) => r.items.filter(i => i.code === code).length
+        expect([sum('foxCaught'), sum('fat'), sum('charlie'), sum('charlieCaught')]).toEqual(['fox', 'doppelkopf', 'charlie', 'charlieCaught'].map(items))
+      })
+    }
+  })
   it('keeps cards, points and scores straight with every mix of options', () => {
     const random = randomFrom(99)
     const games = new Set<string>()

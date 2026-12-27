@@ -166,6 +166,21 @@ describe('playing', () => {
 })
 
 describe('sessions played by bots', () => {
+  it('counts what everyone did in a round', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const seats = 3 + (seed % 2)
+      playSession('skat', seats, { ...DEFAULT_OPTIONS, kontra: true, ramsch: true, rounds: 4 }, seed, undefined, raw => {
+        const s = raw as SkatState
+        if (s.phase !== 'roundEnd' && s.phase !== 'gameOver') return
+        const t = s.history[s.history.length - 1].tally!
+        const sum = (code: string) => t[code].reduce((a, b) => a + b, 0)
+        expect(sum('jacks') + s.skat.filter(c => c.rank === 'J').length).toBe(4)
+        expect(sum('played')).toBe(3)
+        expect(sum('kontra')).toBe(s.kontra ? 1 : 0)
+        if (s.declarer !== null) expect([t.passed[s.declarer], t.outbid[s.declarer]]).toEqual([0, 0])
+      })
+    }
+  })
   it('keeps cards and points straight with every mix of options', () => {
     const random = randomFrom(11)
     const kinds = new Set<string>()

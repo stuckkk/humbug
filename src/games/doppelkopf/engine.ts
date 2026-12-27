@@ -14,6 +14,7 @@ import {
   SEATS,
   scoreRound,
 } from './rules'
+import { tallyOf } from './tally'
 import { SOLOS, type AnnounceRange, type DokoAction, type DokoOptions, type DokoState, type Level, type Party, type Reservation } from './types'
 
 const each = <T>(value: T): T[] => Array<T>(SEATS).fill(value)
@@ -396,6 +397,7 @@ function endRound(state: DokoState): void {
     items,
     value: Math.abs(value),
     factor,
+    tally: tallyOf(state, rules),
   })
   state.phase = state.round >= state.totalRounds ? 'gameOver' : 'roundEnd'
 }
