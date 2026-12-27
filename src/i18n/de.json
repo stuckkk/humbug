@@ -456,8 +456,9 @@
   },
   "summary": {
     "next": "Nächste Runde",
-    "waiting_one": "Warten auf {{count}} Spieler",
-    "waiting_other": "Warten auf {{count}} Spieler",
+    "waiting": "Warten auf {{names}}",
+    "ready": "bereit",
+    "notReady": "noch nicht bereit",
     "final": "Endstand",
     "winner": "{{names}} gewinnt",
     "winners": "{{names}} gewinnen",

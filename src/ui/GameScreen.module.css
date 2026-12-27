@@ -110,12 +110,77 @@
   font-weight: 600;
 }
 
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 16px 0 0;
+  padding: 12px 10px 0;
+  border-top: 2px solid var(--ink);
+  list-style: none;
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 34px;
+}
+
+.person {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.person small {
+  margin-left: 4px;
+  color: #b32c1e;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* A line of its own, so the buttons stand below each other. */
+.people .gone {
+  flex-basis: 100%;
+}
+
+.people button {
+  flex: none;
+  margin-left: auto;
+}
+
+.tick {
+  flex: none;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+
+.ready {
+  fill: var(--block);
+  stroke: var(--block);
+}
+
+.ready path {
+  stroke: var(--on-block);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .summaryActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 18px;
+}
+
+/* The names of everyone we wait for can take more than one line on a phone. */
+.summaryActions button {
+  white-space: normal;
 }
 
 @media (max-width: 760px) {

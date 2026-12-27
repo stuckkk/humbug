@@ -135,6 +135,7 @@ export function Table({ view, ctx, me, handCounts, seat, children, strip, prompt
             const place = places(n - 1)[k]
             const left = low && place.left === 50 ? 32 : place.left
             const count = handCounts[s]
+            const offline = !!info && !info.bot && !info.connected
             return (
               <li key={s} className={cx(styles.seat, state.active && styles.active, state.away && styles.away)} style={narrow ? undefined : { left: `${left}%`, top: `${place.top}%`, translate: `${-left}% ${place.top ? '-50%' : '0'}` }}>
                 {!narrow && !low && count > 0 && (
@@ -152,8 +153,8 @@ export function Table({ view, ctx, me, handCounts, seat, children, strip, prompt
                     <strong>{ctx.name(s)}</strong>
                   </span>
                   <small>
-                    {info && !info.bot && !info.connected ? t('table.offline') : count > 0 || state.tricks === undefined ? t('table.cards', { count }) : ''}
-                    {!!state.tricks && `${count > 0 ? ', ' : ''}${t('table.tricks', { count: state.tricks })}`}
+                    {offline ? t('table.offline') : count > 0 || state.tricks === undefined ? t('table.cards', { count }) : ''}
+                    {!!state.tricks && `${offline || count > 0 ? ', ' : ''}${t('table.tricks', { count: state.tricks })}`}
                   </small>
                 </span>
                 {!!state.badges?.length && (
@@ -162,7 +163,7 @@ export function Table({ view, ctx, me, handCounts, seat, children, strip, prompt
                   </span>
                 )}
                 {state.say && <span className={styles.say}>{state.say}</span>}
-                {ctx.isHost && info && !info.bot && !info.connected && (
+                {ctx.isHost && offline && (
                   <button type="button" className={cx('btn btn-small', styles.replace)} onClick={() => ctx.replaceWithBot(s)}>
                     {t('table.replace')}
                   </button>

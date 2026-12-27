@@ -19,7 +19,7 @@ import { useCues, useLinger } from './table/hooks'
 import { ScoreSheet } from './table/Scores'
 import type { TableContext } from './table/Table'
 import { isOver } from './table/turns'
-import { listOf } from './util'
+import { cx, listOf } from './util'
 
 type Sheet = 'scores' | 'rules' | 'settings' | 'leave'
 
@@ -43,6 +43,35 @@ function Headline({ view }: { view: AnyView }) {
   )
 }
 
+/** The other people at the table: who is ready for the next round, and who has lost the connection. */
+function People({ view, session }: { view: AnyView; session: Session }) {
+  const { t } = useTranslation()
+  const room = session.room!
+  const isHost = room.hostId === session.seatId
+  const people = room.seats.flatMap((s, i) => (s.bot || i === view.seat ? [] : [{ ...s, ready: view.ready[i], replaceable: isHost && !s.connected }]))
+  if (!people.length) return null
+  return (
+    <ul className={styles.people}>
+      {people.map(p => (
+        <li key={p.id} className={cx(p.replaceable && styles.gone)}>
+          <svg className={cx(styles.tick, p.ready && styles.ready)} viewBox="0 0 20 20" width="20" height="20" role="img" aria-label={t(p.ready ? 'summary.ready' : 'summary.notReady')}>
+            <circle cx="10" cy="10" r="8.5" />
+            {p.ready && <path d="M5.8 10.4l3 3 5.4-6.4" />}
+          </svg>
+          <span className={styles.person}>
+            {p.name} {!p.connected && <small>{t('table.offline')}</small>}
+          </span>
+          {p.replaceable && (
+            <button type="button" className="btn btn-small" onClick={() => session.send({ type: 'replaceWithBot', seatId: p.id })}>
+              {t('table.replace')}
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** The result of a round, or of the whole session. */
 function Summary({ view, session, name, onLook }: { view: AnyView; session: Session; name(seat: number): string; onLook(): void }) {
   const { t, i18n } = useTranslation()
@@ -51,7 +80,10 @@ function Summary({ view, session, name, onLook }: { view: AnyView; session: Sess
   const final = view.phase === 'gameOver'
   const best = Math.max(...view.scores)
   const winners = view.scores.flatMap((s, i) => (s === best ? [name(i)] : []))
-  const waiting = view.ready.filter(r => !r).length
+  // Bots are ready within a moment; they are only named while nobody else is missing.
+  const missing = room.seats.filter((_, i) => !view.ready[i])
+  const people = missing.filter(s => !s.bot)
+  const waiting = (people.length ? people : missing).map(s => s.name)
   // The session ends with the final sheet; the last round's result lies behind it.
   const [printed, setPrinted] = useState(true)
   const [seen, setSeen] = useState(false)
@@ -91,10 +123,11 @@ function Summary({ view, session, name, onLook }: { view: AnyView; session: Sess
           </p>
         )}
         <RoundResult view={view} name={name} />
+        {!final && <People view={view} session={session} />}
         <div className={styles.summaryActions}>
           {!final && (
             <button type="button" className="btn btn-main" disabled={view.ready[view.seat]} onClick={() => session.send({ type: 'action', action: { type: 'ready' } })}>
-              {view.ready[view.seat] ? t('summary.waiting', { count: waiting }) : t('summary.next')}
+              {view.ready[view.seat] ? t('summary.waiting', { names: listOf(waiting, i18n.language) }) : t('summary.next')}
             </button>
           )}
           {final && (
