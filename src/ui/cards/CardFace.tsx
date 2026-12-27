@@ -36,7 +36,7 @@ function Corner({ card, label }: { card: Card; label: string }) {
   )
 }
 
-/** A card as SVG (100×150), printed in black and one more colour. */
+/** A card as SVG (100×150), printed in black and one more colour. `mark` colours a ribbon along the top edge. */
 export const CardFace = memo(function CardFace({ card, mark }: { card: Card; mark?: string }) {
   const { t } = useTranslation()
   const label = t(`cards.index.${card.rank}`)
@@ -45,6 +45,12 @@ export const CardFace = memo(function CardFace({ card, mark }: { card: Card; mar
   return (
     <svg viewBox="0 0 100 150" className="card-svg" role="img" aria-label={t('cards.name', { suit: t(`suits.${card.suit}`), rank: t(`cards.rank.${card.rank}`) })}>
       <rect x=".5" y=".5" width="99" height="149" rx="7" fill="var(--paper)" stroke="var(--ink)" strokeOpacity=".35" />
+      {mark && (
+        <>
+          <path d="M1 7.500A6.500 6.500 0 0 1 7.500 1H92.500A6.500 6.500 0 0 1 99 7.500Z" fill={mark} />
+          <path d="M1 7.500H99" stroke="var(--ink)" strokeWidth="1" />
+        </>
+      )}
       {court ? (
         <>
           {[0, 180].map(turn => (
@@ -67,7 +73,6 @@ export const CardFace = memo(function CardFace({ card, mark }: { card: Card; mar
       <g transform="rotate(180 50 75)">
         <Corner card={card} label={label} />
       </g>
-      {mark && <circle cx="13" cy="55" r="3.200" fill={mark} />}
     </svg>
   )
 })
