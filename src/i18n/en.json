@@ -341,6 +341,7 @@
     "holdAsk": "{{name}} bids {{value}}. Do you hold?",
     "bid": "Bid {{value}}",
     "higher": "Higher",
+    "lower": "Lower",
     "hold": "Yes, hold",
     "pass": "Pass",
     "passed": "passes",

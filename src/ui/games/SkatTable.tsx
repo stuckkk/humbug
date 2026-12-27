@@ -11,6 +11,7 @@ import { sortHand } from '../table/sort'
 import { Table, type Badge, type TableContext } from '../table/Table'
 import { Trick } from '../table/Trick'
 import { activeSeats } from '../table/turns'
+import { cx } from '../util'
 import { skatGameName } from './names'
 import styles from './Skat.module.css'
 
@@ -34,7 +35,8 @@ export function SkatTable({ view, ctx }: { view: SkatView; ctx: TableContext }) 
   const mine = active.includes(me)
   const turnName = ctx.name(view.turn)
   const { raised, tap } = usePlay(view, c => act({ type: 'play', card: c.id }))
-  const [step, setStep] = useState({ at: 0, up: 0 })
+  /** How far above the lowest open bid the player has gone. */
+  const [up, setUp] = useState(0)
   const [handGame, setHandGame] = useState(false)
   const [contract, setContract] = useState<Contract | null>(null)
   const [flags, setFlags] = useState({ schneider: false, schwarz: false, ouvert: false })
@@ -103,19 +105,35 @@ export function SkatTable({ view, ctx }: { view: SkatView; ctx: TableContext }) 
         </>
       )
     } else {
-      const up = step.at === a.value ? Math.min(step.up, view.bids.length - 1) : 0
+      const last = view.bids.length - 1
+      const at = Math.min(up, last)
+      // Every turn starts at the lowest bid again, in the next round as well.
+      const answer = (action: SkatAction) => {
+        setUp(0)
+        act(action)
+      }
+      const bid = (
+        <button type="button" className={cx('btn btn-main', last > 0 && styles.bid)} onClick={() => answer({ type: 'bid', value: view.bids[at] })}>
+          {t('skat.bid', { value: view.bids[at] })}
+        </button>
+      )
       prompt = t(a.bidder === null ? 'skat.bidFore' : 'skat.bidAsk')
       actions = (
         <>
-          <button type="button" className="btn btn-main" onClick={() => act({ type: 'bid', value: view.bids[up] })}>
-            {t('skat.bid', { value: view.bids[up] })}
-          </button>
-          {view.bids.length > 1 && (
-            <button type="button" className="btn" onClick={() => setStep({ at: a.value, up: up + 1 })}>
-              {t('skat.higher')}
-            </button>
+          {last > 0 ? (
+            <span className={styles.stepper}>
+              <button type="button" className={cx('btn', styles.step)} aria-label={t('skat.lower')} disabled={at === 0} onClick={() => setUp(at - 1)}>
+                −
+              </button>
+              {bid}
+              <button type="button" className={cx('btn', styles.step)} aria-label={t('skat.higher')} disabled={at === last} onClick={() => setUp(at + 1)}>
+                +
+              </button>
+            </span>
+          ) : (
+            bid
           )}
-          <button type="button" className="btn" onClick={() => act({ type: 'pass' })}>
+          <button type="button" className="btn" onClick={() => answer({ type: 'pass' })}>
             {t('skat.pass')}
           </button>
         </>

@@ -1,3 +1,23 @@
+/* Fixed widths: the buttons stay under the finger while the number changes. */
+.stepper {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 6px;
+}
+
+.stepper .step {
+  width: 48px;
+  padding: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.stepper .bid {
+  width: 7.5em;
+  padding-inline: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .contracts {
   display: inline-flex;
   padding: 3px;

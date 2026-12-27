@@ -341,6 +341,7 @@
     "holdAsk": "{{name}} bietet {{value}}. Hältst du?",
     "bid": "{{value}} sagen",
     "higher": "Höher",
+    "lower": "Niedriger",
     "hold": "Ja, halten",
     "pass": "Passen",
     "passed": "passt",
